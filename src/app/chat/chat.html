@@ -1,0 +1,88 @@
+@if (open) {
+  <section
+    #panel
+    id="project-chat"
+    class="panel"
+    [class.expanded]="expanded"
+    role="dialog"
+    aria-modal="false"
+    aria-labelledby="project-chat-title"
+    tabindex="-1"
+  >
+    <header class="head">
+      <div>
+        <p id="project-chat-title">Project chat</p>
+        <p class="sub">Websites, apps, and pricing</p>
+      </div>
+      <div class="head-actions">
+        <button class="expand" type="button" (click)="toggleExpand()" [attr.aria-pressed]="expanded" [attr.aria-label]="expanded ? 'Shrink chat' : 'Expand chat'">
+          @if (expanded) {
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>
+          } @else {
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></svg>
+          }
+        </button>
+        <button class="close" type="button" (click)="close()" aria-label="Close chat">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+        </button>
+      </div>
+    </header>
+
+    <div #log class="log" role="log" aria-live="polite" aria-relevant="additions">
+      @for (message of messages; track $index) {
+        <div class="bubble" [class.user]="message.role === 'user'">
+          <p>{{ message.text }}</p>
+          @if (message.samples?.length) {
+            <div class="samples">
+              @for (sample of message.samples; track sample.src) {
+                <figure>
+                  <button type="button" (click)="openSample(sample)" [attr.aria-label]="'Open sample: ' + sample.caption">
+                    <img [src]="sample.src" [alt]="sample.alt" />
+                  </button>
+                  <figcaption>{{ sample.caption }}</figcaption>
+                </figure>
+              }
+            </div>
+          }
+        </div>
+      }
+    </div>
+
+    <div class="talk" aria-label="Contact directly">
+      <a href="https://wa.me/917049898326?text=Hi%20Akanshu%2C%20I%20want%20to%20talk%20about%20a%20project." target="_blank" rel="noopener noreferrer">WhatsApp</a>
+      <a href="tel:+918429245754">Call</a>
+      <a href="mailto:vishwakarmaakanshu@gmail.com">Email</a>
+    </div>
+
+    <div #options class="options" tabindex="-1" aria-label="Replies">
+      @for (choice of choices; track choice.label) {
+        <button type="button" (click)="pick(choice)">{{ choice.label }}</button>
+      }
+      @for (link of links; track link.label) {
+        <a [href]="link.href" [attr.target]="link.external ? '_blank' : null" [attr.rel]="link.external ? 'noopener noreferrer' : null">{{ link.label }}</a>
+      }
+    </div>
+  </section>
+}
+
+<button
+  #launcher
+  class="launcher"
+  type="button"
+  (click)="toggle()"
+  [attr.aria-expanded]="open"
+  aria-controls="project-chat"
+>
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M6 6.5A2.5 2.5 0 0 1 8.5 4h8A2.5 2.5 0 0 1 19 6.5v6A2.5 2.5 0 0 1 16.5 15H9l-3.5 3v-3H8.5A2.5 2.5 0 0 1 6 12.5v-6z" />
+  </svg>
+  {{ open ? 'Close' : 'Chat' }}
+</button>
+
+@if (activeSample) {
+  <div class="sample-view" role="dialog" aria-modal="true" aria-label="Sample design" (click)="closeSample()">
+    <button type="button" class="sample-close" (click)="closeSample()" aria-label="Close sample">Close</button>
+    <img [src]="activeSample.src" [alt]="activeSample.alt" (click)="$event.stopPropagation()" />
+    <p>{{ activeSample.caption }}. Sample image only.</p>
+  </div>
+}

@@ -1,0 +1,85 @@
+<article class="offers">
+  <header class="intro">
+    <p class="kicker">Website making</p>
+    <h1>50% off on a new website, web app, or app</h1>
+    <p class="lead">
+      These starting prices are already half. The old price is crossed out. Hosting and the domain
+      stay separate from the build, and I confirm both before any work starts.
+    </p>
+    <div class="actions">
+      <a class="btn" [href]="whatsapp" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+      <a class="btn ghost" [href]="phone">Call</a>
+      <a class="btn ghost" [href]="email">Email</a>
+    </div>
+  </header>
+
+  <section class="block" aria-labelledby="offer-prices">
+    <div class="block-head">
+      <h2 id="offer-prices">Starting prices</h2>
+      <p>Each figure is a starting range in INR. The final price depends on pages, content, and how custom the design is.</p>
+    </div>
+    <div class="price-grid">
+      @for (group of groups; track group.title) {
+        <article class="price-card">
+          <h3>{{ group.title }}</h3>
+          <ul>
+            @for (item of group.items; track item.name) {
+              <li>
+                <span>{{ item.name }}</span>
+                <span class="cost">
+                  <s>{{ item.was }}</s>
+                  <strong>{{ item.now }}</strong>
+                </span>
+              </li>
+            }
+          </ul>
+        </article>
+      }
+    </div>
+    <aside class="hosting">
+      <p class="kicker">Hosting</p>
+      <p>
+        Hosting and the domain are separate from this price. I can set both up with the project
+        and confirm the yearly hosting cost before anything starts.
+      </p>
+    </aside>
+  </section>
+
+  <section class="block" aria-labelledby="offer-samples">
+    <div class="block-head">
+      <h2 id="offer-samples">Design samples</h2>
+      <p>
+        The same sample images from the chat, grouped by category.
+        These are sample themes, not the finished site. Click an image to open it.
+      </p>
+    </div>
+    <nav class="jumps" aria-label="Sample categories">
+      @for (group of samples; track group.id) {
+        <a [href]="'offers#' + group.id" (click)="jump(group.id, $event)">{{ group.title }}</a>
+      }
+    </nav>
+    @for (group of samples; track group.id) {
+      <section class="gallery" [id]="group.id" [attr.aria-label]="group.title">
+        <h3>{{ group.title }}</h3>
+        <div class="shots">
+          @for (item of group.items; track item.src) {
+            <button type="button" class="shot" (click)="openSample(item)">
+              <img [src]="item.src" [alt]="item.alt" />
+              <span>{{ item.caption }}</span>
+            </button>
+          }
+        </div>
+      </section>
+    }
+  </section>
+</article>
+
+@if (active) {
+  <div class="lightbox" role="dialog" aria-modal="true" aria-label="Design sample" (click)="closeSample()">
+    <button type="button" class="lightbox-close" (click)="closeSample()" aria-label="Close sample">Close</button>
+    <figure (click)="$event.stopPropagation()">
+      <img [src]="active.src" [alt]="active.alt" />
+      <figcaption>{{ active.caption }}</figcaption>
+    </figure>
+  </div>
+}

@@ -1,3 +1,4 @@
+import { Title } from '@angular/platform-browser';
 import {
   AfterViewInit,
   ChangeDetectorRef,
@@ -7,10 +8,14 @@ import {
   OnDestroy,
   inject
 } from '@angular/core';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { Subscription } from 'rxjs';
+import { ChatWidget } from './chat/chat';
 import { ipforkShots as ipforkGallery, monitoringShots as monitoringGallery, profitShots as profitGallery, proviewShots as proviewGallery } from './work-shots';
 
 @Component({
   selector: 'app-root',
+  imports: [ChatWidget, RouterLink, RouterLinkActive, RouterOutlet],
   templateUrl: './app.html',
   styleUrl: './app.css',
   host: {
@@ -20,6 +25,10 @@ import { ipforkShots as ipforkGallery, monitoringShots as monitoringGallery, pro
 export class App implements AfterViewInit, OnDestroy {
   private readonly host = inject(ElementRef<HTMLElement>);
   private readonly view = inject(ChangeDetectorRef);
+  private readonly router = inject(Router);
+  private readonly title = inject(Title);
+  private readonly homeTitle = typeof document !== 'undefined' ? document.title : '';
+  private routeSub: Subscription | null = null;
 
   isScrolled = false;
   menuOpen = false;
@@ -27,6 +36,7 @@ export class App implements AfterViewInit, OnDestroy {
   dayMode = false;
   showPhoto = false;
   activeSection = 'home';
+  offersOpen = false;
 
   readonly monitoringShots = monitoringGallery;
   monitoringIndex = 0;
@@ -97,6 +107,12 @@ export class App implements AfterViewInit, OnDestroy {
       this.dayMode = localStorage.getItem('theme') === 'day';
       document.documentElement.dataset['theme'] = this.dayMode ? 'day' : 'dark';
       this.reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      this.applyRoute(this.router.url);
+      this.routeSub = this.router.events.subscribe((event) => {
+        if (event instanceof NavigationEnd) {
+          this.applyRoute(event.urlAfterRedirects);
+        }
+      });
       const synth = window.speechSynthesis;
       if (synth) {
         const loadVoices = (): void => {
@@ -113,6 +129,7 @@ export class App implements AfterViewInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.routeSub?.unsubscribe();
     document.body.style.overflow = '';
     this.stopFaqPlayback();
   }
@@ -156,20 +173,13 @@ export class App implements AfterViewInit, OnDestroy {
   goTo(id: string, event: Event): void {
     event.preventDefault();
     this.closeMenu();
-    this.activeSection = id;
-
-    const target = document.getElementById(id);
-    if (!target) {
+    if (this.offersOpen) {
+      void this.router.navigateByUrl('/').then(() => {
+        window.setTimeout(() => this.scrollToSection(id));
+      });
       return;
     }
-
-    requestAnimationFrame(() => {
-      if (id === 'home') {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      } else {
-        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
-    });
+    this.scrollToSection(id);
   }
 
   toggleFaq(index: number): void {
@@ -336,7 +346,41 @@ export class App implements AfterViewInit, OnDestroy {
     }
   }
 
+  private applyRoute(url: string): void {
+    const path = url.split('?')[0].split('#')[0];
+    this.offersOpen = path === '/offers' || path.endsWith('/offers');
+    if (typeof document === 'undefined') {
+      return;
+    }
+    if (this.offersOpen) {
+      this.activeSection = '';
+      this.title.setTitle('Website offers — Akanshu Vishwakarma');
+      window.scrollTo({ top: 0 });
+      return;
+    }
+    if (this.homeTitle) {
+      this.title.setTitle(this.homeTitle);
+    }
+  }
+
+  private scrollToSection(id: string): void {
+    this.activeSection = id;
+    const target = document.getElementById(id);
+    if (!target) {
+      return;
+    }
+    if (id === 'home') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
   private updateActiveSection(): void {
+    if (this.offersOpen) {
+      this.activeSection = '';
+      return;
+    }
     const sections = this.host.nativeElement.querySelectorAll('section[id]');
     const marker = 160;
     let current = 'home';
