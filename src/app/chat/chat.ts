@@ -37,22 +37,22 @@ const PHONE = '+918429245754';
 const EMAIL = 'vishwakarmaakanshu@gmail.com';
 
 const price = {
-  personalAbout: '₹7,500',
-  personalBlog: '₹12,500',
-  personalGallery: '₹14,000',
-  personalResume: '₹15,000',
-  business: '₹17,500',
-  businessForm: '₹22,500',
-  landing: '₹6,000',
-  landingForm: '₹9,000',
-  portfolio: '₹10,000',
-  portfolioCases: '₹17,500',
-  portfolioResume: '₹14,000',
-  webappDashboard: '₹30,000',
-  webappAdmin: '₹40,000',
-  webappCustom: '₹35,000',
-  mobileOne: '₹40,000',
-  mobileBoth: '₹60,000'
+  personalAbout: '₹6,000',
+  personalBlog: '₹10,000',
+  personalGallery: '₹11,200',
+  personalResume: '₹12,000',
+  business: '₹14,000',
+  businessForm: '₹18,000',
+  landing: '₹4,800',
+  landingForm: '₹7,200',
+  portfolio: '₹8,000',
+  portfolioCases: '₹14,000',
+  portfolioResume: '₹11,200',
+  webappDashboard: '₹24,000',
+  webappAdmin: '₹32,000',
+  webappCustom: '₹28,000',
+  mobileOne: '₹32,000',
+  mobileBoth: '₹48,000'
 };
 
 const hostingNote =
@@ -250,14 +250,14 @@ const steps: Record<string, ChatStep> = {
     ],
     samples: sampleDesigns['business'],
     choices: [
-      { label: 'Company site, about 5 pages', to: 'business-pages' },
+      { label: 'Company site, about 10 pages', to: 'business-pages' },
       { label: 'Site with an enquiry form', to: 'business-form' },
       { label: 'Other website types', to: 'website' }
     ]
   },
   'business-pages': quote(
-    `A company website: home, about, services, work, and contact. Clear on a phone. Starting from ${price.business}.`,
-    'I want a business website of about 5 pages.',
+    `A company website of about 10 pages, including home, about, services, work, and contact. Clear on a phone. Starting from ${price.business}.`,
+    'I want a business website of about 10 pages.',
     'business',
     'Other business options'
   ),
@@ -407,7 +407,15 @@ const steps: Record<string, ChatStep> = {
 
 const GALLERY_PAGE = 8;
 
-const galleries: { id: string; label: string; folder: string; count: number }[] = [
+type Gallery = {
+  id: string;
+  label: string;
+  count: number;
+  folder?: string;
+  sources?: { folder: string; count: number }[];
+};
+
+const galleries: Gallery[] = [
   { id: 'restaurant', label: 'Restaurant', folder: 'restaurant', count: 40 },
   { id: 'salon', label: 'Beauty salon', folder: 'salon', count: 10 },
   { id: 'parlour', label: "Men's parlour", folder: 'parlour', count: 10 },
@@ -430,7 +438,18 @@ const galleries: { id: string; label: string; folder: string; count: number }[] 
   { id: 'hotel', label: 'Hotel booking', folder: 'hotel', count: 3 },
   { id: 'travel', label: 'Travel agency', folder: 'travel', count: 3 },
   { id: 'astrology', label: 'Astrology', folder: 'astrology', count: 3 },
-  { id: 'medicine', label: 'Online medicine', folder: 'medicine', count: 3 }
+  { id: 'medicine', label: 'Healthcare', folder: 'medicine', count: 3 },
+  {
+    id: 'education',
+    label: 'Education',
+    count: 6,
+    sources: [
+      { folder: 'playschool', count: 3 },
+      { folder: 'school', count: 3 }
+    ]
+  },
+  { id: 'college', label: 'College', folder: 'college', count: 3 },
+  { id: 'news', label: 'News portal', folder: 'news', count: 3 }
 ];
 
 function galleryFamily(stepId: string): string {
@@ -453,19 +472,24 @@ function addGalleries(target: Record<string, ChatStep>): void {
   };
 
   for (const gallery of galleries) {
-    const pages = Math.ceil(gallery.count / GALLERY_PAGE);
-    for (let page = 0; page < pages; page++) {
-      const start = page * GALLERY_PAGE;
-      const end = Math.min(start + GALLERY_PAGE, gallery.count);
-      const samples: ChatSample[] = [];
-      for (let index = start; index < end; index++) {
-        const number = String(index + 1).padStart(2, '0');
-        samples.push({
-          src: `chat-samples/${gallery.folder}/${gallery.folder}-${number}.jpg`,
+    const all: ChatSample[] = [];
+    const sources = gallery.sources ?? (gallery.folder ? [{ folder: gallery.folder, count: gallery.count }] : []);
+    for (const source of sources) {
+      for (let index = 0; index < source.count; index++) {
+        const file = String(index + 1).padStart(2, '0');
+        const number = String(all.length + 1).padStart(2, '0');
+        all.push({
+          src: `chat-samples/${source.folder}/${source.folder}-${file}.jpg`,
           alt: `Sample ${gallery.label} website design ${number}`,
-          caption: `${gallery.label} ${index + 1}`
+          caption: `${gallery.label} ${all.length + 1}`
         });
       }
+    }
+    const pages = Math.ceil(all.length / GALLERY_PAGE);
+    for (let page = 0; page < pages; page++) {
+      const start = page * GALLERY_PAGE;
+      const end = Math.min(start + GALLERY_PAGE, all.length);
+      const samples = all.slice(start, end);
       const choices: ChatChoice[] = [];
       if (page > 0) {
         choices.push({ label: 'Previous designs', to: `gallery-${gallery.id}-${page - 1}` });
@@ -475,7 +499,7 @@ function addGalleries(target: Record<string, ChatStep>): void {
       }
       choices.push({ label: 'Other businesses', to: 'design-samples' }, { label: 'Start over', to: 'welcome' });
       target[`gallery-${gallery.id}-${page}`] = {
-        say: [`${gallery.label} samples ${start + 1}–${end} of ${gallery.count}. Click an image to open it.`],
+        say: [`${gallery.label} samples ${start + 1}–${end} of ${all.length}. Click an image to open it.`],
         samples,
         choices
       };

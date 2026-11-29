@@ -18,6 +18,6 @@ export const routes: Routes = [
   { path: 'designs', component: DesignsPage, title: 'UI/UX — Akanshu Vishwakarma' },
   { path: 'resume', component: ResumePage, title: 'Resume — Akanshu Vishwakarma' },
   { path: 'contact', component: ContactPage, title: 'Contact — Akanshu Vishwakarma' },
-  { path: 'offers', component: OffersPage, title: 'Website offers — Akanshu Vishwakarma' },
+  { path: 'offers', component: OffersPage, title: 'Pricing — Akanshu Vishwakarma' },
   { path: '**', redirectTo: '' }
 ];

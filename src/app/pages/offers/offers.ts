@@ -1,13 +1,18 @@
-import { Component, HostListener } from '@angular/core';
+import { afterNextRender, Component, ElementRef, HostListener, inject, OnDestroy, signal } from '@angular/core';
+
+type Currency = 'inr' | 'usd';
 
 type OfferPrice = {
   name: string;
-  was: string;
-  now: string;
+  was: number;
+  now: number;
 };
 
 type OfferGroup = {
   title: string;
+  blurb: string;
+  mark: 'person' | 'business' | 'landing' | 'portfolio' | 'webapp' | 'mobile';
+  popular?: boolean;
   items: OfferPrice[];
 };
 
@@ -44,58 +49,133 @@ function businessSamples(folder: string, title: string, count = 3): OfferSample[
   styleUrl: './offers.css',
   host: { id: 'main' }
 })
-export class OffersPage {
+export class OffersPage implements OnDestroy {
+  private readonly host = inject(ElementRef<HTMLElement>);
+  private equalize?: ResizeObserver;
+  private matching = false;
+  readonly currency = signal<Currency>(this.countryCurrency());
+  private readonly usdPerInr = signal(1 / 92.94);
+
+  constructor() {
+    afterNextRender(() => {
+      const grid = this.host.nativeElement.querySelector('.price-grid');
+      if (!grid) return;
+      this.equalize = new ResizeObserver(() => this.matchCardHeights());
+      this.equalize.observe(grid);
+      this.matchCardHeights();
+      void this.useVisitorCountry();
+      void this.loadDollarRate();
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.equalize?.disconnect();
+  }
+
+  private matchCardHeights(): void {
+    if (this.matching) return;
+    const cards = [...this.host.nativeElement.querySelectorAll('.price-card')] as HTMLElement[];
+    if (!cards.length) return;
+    this.matching = true;
+    cards.forEach((card) => {
+      card.style.minHeight = '';
+    });
+    if (window.innerWidth > 640) {
+      const tallest = Math.max(...cards.map((card) => card.getBoundingClientRect().height));
+      const height = `${Math.ceil(tallest)}px`;
+      cards.forEach((card) => {
+        card.style.minHeight = height;
+      });
+    }
+    requestAnimationFrame(() => {
+      this.matching = false;
+    });
+  }
+
   readonly whatsapp =
     'https://wa.me/917049898326?text=' +
-    encodeURIComponent('Hi Akanshu, I saw the 50% off website offer and I want to talk about a project.');
+    encodeURIComponent('Hi Akanshu, I saw the 60% off website offer and I want to talk about a project.');
   readonly phone = 'tel:+918429245754';
   readonly email = 'mailto:vishwakarmaakanshu@gmail.com';
+
+  setCurrency(next: Currency): void {
+    this.currency.set(next);
+    setTimeout(() => this.matchCardHeights());
+  }
+
+  money(amountInr: number): string {
+    if (this.currency() === 'inr') {
+      return `₹ ${new Intl.NumberFormat('en-IN', { maximumFractionDigits: 0 }).format(amountInr)}`;
+    }
+    const dollars = Math.round(amountInr * this.usdPerInr());
+    return `$ ${new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 }).format(dollars)}`;
+  }
+
+  quoteLink(title: string): string {
+    return (
+      'https://wa.me/917049898326?text=' +
+      encodeURIComponent(`Hi Akanshu, I want to talk about a ${title.toLowerCase()}.`)
+    );
+  }
 
   readonly groups: OfferGroup[] = [
     {
       title: 'Personal website',
+      blurb: 'A site for one person, with an about page, contact, and room to add more.',
+      mark: 'person',
       items: [
-        { name: 'About and contact', was: '₹15,000', now: '₹7,500' },
-        { name: 'With a blog', was: '₹25,000', now: '₹12,500' },
-        { name: 'With a photo gallery', was: '₹28,000', now: '₹14,000' },
-        { name: 'With resume and projects', was: '₹30,000', now: '₹15,000' }
+        { name: 'About and contact', was: 15000, now: 6000 },
+        { name: 'With a blog', was: 25000, now: 10000 },
+        { name: 'With a photo gallery', was: 28000, now: 11200 },
+        { name: 'With resume and projects', was: 30000, now: 12000 }
       ]
     },
     {
       title: 'Business website',
+      blurb: 'A company site of about ten pages, with space for an enquiry form.',
+      mark: 'business',
+      popular: true,
       items: [
-        { name: 'About 5 pages', was: '₹35,000', now: '₹17,500' },
-        { name: 'With an enquiry form', was: '₹45,000', now: '₹22,500' }
+        { name: 'About 10 pages', was: 35000, now: 14000 },
+        { name: 'With an enquiry form', was: 45000, now: 18000 }
       ]
     },
     {
       title: 'Landing page',
+      blurb: 'One page built around a single offer, with an optional lead form.',
+      mark: 'landing',
       items: [
-        { name: 'Single page', was: '₹12,000', now: '₹6,000' },
-        { name: 'With a lead form', was: '₹18,000', now: '₹9,000' }
+        { name: 'Single page', was: 12000, now: 4800 },
+        { name: 'With a lead form', was: 18000, now: 7200 }
       ]
     },
     {
       title: 'Portfolio',
+      blurb: 'Selected work, case studies, and a resume page people can open.',
+      mark: 'portfolio',
       items: [
-        { name: 'Personal portfolio', was: '₹20,000', now: '₹10,000' },
-        { name: 'With case studies', was: '₹35,000', now: '₹17,500' },
-        { name: 'With a resume page', was: '₹28,000', now: '₹14,000' }
+        { name: 'Personal portfolio', was: 20000, now: 8000 },
+        { name: 'With case studies', was: 35000, now: 14000 },
+        { name: 'With a resume page', was: 28000, now: 11200 }
       ]
     },
     {
       title: 'Web app',
+      blurb: 'A working tool: dashboard, admin panel, or a custom screen.',
+      mark: 'webapp',
       items: [
-        { name: 'Dashboard', was: '₹60,000', now: '₹30,000' },
-        { name: 'Admin panel', was: '₹80,000', now: '₹40,000' },
-        { name: 'Custom tool', was: '₹70,000', now: '₹35,000' }
+        { name: 'Dashboard', was: 60000, now: 24000 },
+        { name: 'Admin panel', was: 80000, now: 32000 },
+        { name: 'Custom tool', was: 70000, now: 28000 }
       ]
     },
     {
       title: 'Mobile app',
+      blurb: 'An app for Android, iPhone, or both phones together.',
+      mark: 'mobile',
       items: [
-        { name: 'Android or iPhone', was: '₹80,000', now: '₹40,000' },
-        { name: 'Android and iPhone', was: '₹1,20,000', now: '₹60,000' }
+        { name: 'Android or iPhone', was: 80000, now: 32000 },
+        { name: 'Android and iPhone', was: 120000, now: 48000 }
       ]
     }
   ];
@@ -232,7 +312,16 @@ export class OffersPage {
     { id: 'sample-hotel', title: 'Hotel booking', items: businessSamples('hotel', 'Hotel booking', 3) },
     { id: 'sample-travel', title: 'Travel agency', items: businessSamples('travel', 'Travel agency', 3) },
     { id: 'sample-astrology', title: 'Astrology', items: businessSamples('astrology', 'Astrology', 3) },
-    { id: 'sample-medicine', title: 'Online medicine', items: businessSamples('medicine', 'Online medicine', 3) }
+    { id: 'sample-healthcare', title: 'Healthcare', items: businessSamples('medicine', 'Healthcare', 3) },
+    {
+      id: 'sample-education',
+      title: 'Education',
+      items: [...businessSamples('playschool', 'Education', 3), ...businessSamples('school', 'Education', 3)].map(
+        (item, index) => ({ ...item, caption: `Sample ${index + 1}`, alt: `Education website design sample ${index + 1}` })
+      )
+    },
+    { id: 'sample-college', title: 'College', items: businessSamples('college', 'College', 3) },
+    { id: 'sample-news', title: 'News portal', items: businessSamples('news', 'News portal', 3) }
   ];
 
   active: OfferSample | null = null;
@@ -253,5 +342,44 @@ export class OffersPage {
 
   closeSample(): void {
     this.active = null;
+  }
+
+  private countryCurrency(): Currency {
+    const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    if (zone === 'Asia/Kolkata' || zone === 'Asia/Calcutta') return 'inr';
+    const locales = navigator.languages?.length ? navigator.languages : [navigator.language];
+    return locales.some((language) => /(?:^|[-_])IN$/i.test(language)) ? 'inr' : 'usd';
+  }
+
+  private async useVisitorCountry(): Promise<void> {
+    if (this.countryCurrency() === 'inr') {
+      this.currency.set('inr');
+      return;
+    }
+    try {
+      const response = await fetch('https://get.geojs.io/v1/ip/country.json');
+      if (!response.ok) return;
+      const data = (await response.json()) as { country?: string };
+      if (data.country === 'IN') {
+        this.currency.set('inr');
+        setTimeout(() => this.matchCardHeights());
+      }
+    } catch {
+      /* keep the timezone guess */
+    }
+  }
+
+  private async loadDollarRate(): Promise<void> {
+    try {
+      const response = await fetch('https://open.er-api.com/v6/latest/USD');
+      if (!response.ok) return;
+      const data = (await response.json()) as { rates?: { INR?: number } };
+      const rupeesPerDollar = data.rates?.INR;
+      if (!rupeesPerDollar || rupeesPerDollar <= 0) return;
+      this.usdPerInr.set(1 / rupeesPerDollar);
+      setTimeout(() => this.matchCardHeights());
+    } catch {
+      /* keep the fallback rate */
+    }
   }
 }

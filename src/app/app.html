@@ -19,9 +19,10 @@
         <a href="#services" [class.active]="activeSection === 'services'" (click)="goTo('services', $event)">Services</a>
         <a href="#projects" [class.active]="activeSection === 'projects'" (click)="goTo('projects', $event)">Projects</a>
         <a href="#designs" [class.active]="activeSection === 'designs'" (click)="goTo('designs', $event)">Designs</a>
-        <a routerLink="/offers" routerLinkActive="active" (click)="closeMenu()">Offers</a>
         <a href="#faq" [class.active]="activeSection === 'faq'" (click)="goTo('faq', $event)">FAQ</a>
         <a href="#contact" [class.active]="activeSection === 'contact'" (click)="goTo('contact', $event)">Contact</a>
+        <a href="resume.html" (click)="closeMenu()">Resume</a>
+        <a class="menu-cta" routerLink="/offers" (click)="closeMenu()">Pricing</a>
       </nav>
 
       <button
@@ -37,7 +38,7 @@
         }
       </button>
 
-      <a class="nav-cta" href="resume.html">Resume</a>
+      <a class="nav-cta" routerLink="/offers" (click)="closeMenu()">Pricing</a>
 
       <button
         class="menu"

@@ -8,14 +8,14 @@ import {
   OnDestroy,
   inject
 } from '@angular/core';
-import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { ChatWidget } from './chat/chat';
 import { ipforkShots as ipforkGallery, monitoringShots as monitoringGallery, profitShots as profitGallery, proviewShots as proviewGallery } from './work-shots';
 
 @Component({
   selector: 'app-root',
-  imports: [ChatWidget, RouterLink, RouterLinkActive, RouterOutlet],
+  imports: [ChatWidget, RouterLink, RouterOutlet],
   templateUrl: './app.html',
   styleUrl: './app.css',
   host: {
@@ -354,7 +354,7 @@ export class App implements AfterViewInit, OnDestroy {
     }
     if (this.offersOpen) {
       this.activeSection = '';
-      this.title.setTitle('Website offers — Akanshu Vishwakarma');
+      this.title.setTitle('Pricing — Akanshu Vishwakarma');
       window.scrollTo({ top: 0 });
       return;
     }

@@ -1,47 +1,126 @@
 <article class="offers">
   <header class="intro">
     <p class="kicker">Website making</p>
-    <h1>50% off on a new website, web app, or app</h1>
+    <h1>60% off on a new website, web app, or app</h1>
     <p class="lead">
-      These starting prices are already half. The old price is crossed out. Hosting and the domain
+      These starting prices are already 60% off. The old price is crossed out. Hosting and the domain
       stay separate from the build, and I confirm both before any work starts.
     </p>
-    <div class="actions">
-      <a class="btn" [href]="whatsapp" target="_blank" rel="noopener noreferrer">WhatsApp</a>
-      <a class="btn ghost" [href]="phone">Call</a>
-      <a class="btn ghost" [href]="email">Email</a>
+    <div class="contact-row">
+      <a class="contact whatsapp" [href]="whatsapp" target="_blank" rel="noopener noreferrer">
+        <span class="contact-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M20 11.5a8 8 0 0 1-11.6 7.1L5 19.5l1-3.3A8 8 0 1 1 20 11.5z"/></svg>
+        </span>
+        <span>
+          <strong>WhatsApp</strong>
+          <small>+91 70498 98326</small>
+        </span>
+      </a>
+      <a class="contact" [href]="phone">
+        <span class="contact-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M8 3h3l1.2 3.2-1.8 1.1a12 12 0 0 0 5.3 5.3l1.1-1.8L20 12v3a2 2 0 0 1-2.2 2A16 16 0 0 1 4 6.2 2 2 0 0 1 6 4h2z"/></svg>
+        </span>
+        <span>
+          <strong>Call</strong>
+          <small>+91 84292 45754</small>
+        </span>
+      </a>
+      <a class="contact" [href]="email">
+        <span class="contact-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M4 6h16v12H4z"/><path d="m4 7 8 6 8-6"/></svg>
+        </span>
+        <span>
+          <strong>Email</strong>
+          <small>vishwakarmaakanshu@gmail.com</small>
+        </span>
+      </a>
     </div>
   </header>
 
   <section class="block" aria-labelledby="offer-prices">
     <div class="block-head">
-      <h2 id="offer-prices">Starting prices</h2>
-      <p>Each figure is a starting range in INR. The final price depends on pages, content, and how custom the design is.</p>
+      <p class="kicker">Packages</p>
+      <h2 id="offer-prices">Plans built around the work</h2>
+      <p>
+        Starting ranges in {{ currency() === 'inr' ? 'rupees' : 'US dollars' }}. Pick the closest plan.
+        The crossed price is the earlier rate, and I confirm the final price before anything starts.
+      </p>
     </div>
+    <div class="currency-bar">
+      <span>Currency</span>
+      <div class="currency" role="group" aria-label="Currency">
+        <button type="button" [class.on]="currency() === 'inr'" [attr.aria-pressed]="currency() === 'inr'" (click)="setCurrency('inr')">₹ Rupee</button>
+        <button type="button" [class.on]="currency() === 'usd'" [attr.aria-pressed]="currency() === 'usd'" (click)="setCurrency('usd')">$ Dollar</button>
+      </div>
+    </div>
+    <p class="assurance">60% off is already included. Hosting and the domain are quoted separately, before the build begins.</p>
     <div class="price-grid">
       @for (group of groups; track group.title) {
-        <article class="price-card">
+        <article class="price-card" [class.popular]="group.popular">
+          @if (group.popular) {
+            <p class="popular-tag">Most popular</p>
+          }
+          <span class="plan-logo" aria-hidden="true">
+            @switch (group.mark) {
+              @case ('person') {
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3"/><path d="M6 19c1.2-3 3.2-4.5 6-4.5S16.8 16 18 19"/></svg>
+              }
+              @case ('business') {
+                <svg viewBox="0 0 24 24"><path d="M4 20V8l8-4 8 4v12"/><path d="M9 20v-6h6v6M4 20h16"/></svg>
+              }
+              @case ('landing') {
+                <svg viewBox="0 0 24 24"><path d="M4 5h16v14H4z"/><path d="M4 9h16M8 13h5"/></svg>
+              }
+              @case ('portfolio') {
+                <svg viewBox="0 0 24 24"><rect x="4" y="5" width="7" height="6" rx="1"/><rect x="13" y="5" width="7" height="14" rx="1"/><rect x="4" y="13" width="7" height="6" rx="1"/></svg>
+              }
+              @case ('webapp') {
+                <svg viewBox="0 0 24 24"><path d="M4 5h16v12H4z"/><path d="M8 20h8M9 9h2v4H9zM13 11h2v2h-2z"/></svg>
+              }
+              @case ('mobile') {
+                <svg viewBox="0 0 24 24"><rect x="8" y="3" width="8" height="18" rx="2"/><path d="M11 18h2"/></svg>
+              }
+            }
+          </span>
           <h3>{{ group.title }}</h3>
+          <p class="plan-blurb">{{ group.blurb }}</p>
+          <p class="from"><strong>{{ money(group.items[0].now) }}</strong><span class="from-note">starting</span></p>
+          <p class="save"><s>{{ money(group.items[0].was) }}</s> <span class="badge">60% off</span></p>
+          <p class="choose">Choose a starting package</p>
           <ul>
             @for (item of group.items; track item.name) {
               <li>
                 <span>{{ item.name }}</span>
                 <span class="cost">
-                  <s>{{ item.was }}</s>
-                  <strong>{{ item.now }}</strong>
+                  <s>{{ money(item.was) }}</s>
+                  <strong>{{ money(item.now) }}</strong>
                 </span>
               </li>
             }
           </ul>
+          <a class="ask" [href]="quoteLink(group.title)" target="_blank" rel="noopener noreferrer">Get started</a>
         </article>
       }
     </div>
+    <aside class="custom">
+      <div>
+        <p class="kicker">Custom plan</p>
+        <h3>Price based on the work</h3>
+        <p>If the project is larger than these plans, send a note. I will confirm a starting range before anything starts.</p>
+      </div>
+      <a class="ask" [href]="whatsapp" target="_blank" rel="noopener noreferrer">Contact me</a>
+    </aside>
     <aside class="hosting">
-      <p class="kicker">Hosting</p>
-      <p>
-        Hosting and the domain are separate from this price. I can set both up with the project
-        and confirm the yearly hosting cost before anything starts.
-      </p>
+      <span class="hosting-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M4 7h16v10H4z"/><path d="M8 17v2M16 17v2M7 20h10M8 11h.01M12 11h.01M16 11h.01"/></svg>
+      </span>
+      <div>
+        <p class="kicker">Hosting and domain</p>
+        <p>
+          Hosting and the domain are separate from this price. I can set both up with the project
+          and confirm the yearly hosting cost before anything starts.
+        </p>
+      </div>
     </aside>
   </section>
 
