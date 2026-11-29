@@ -84,7 +84,7 @@ export class App implements AfterViewInit, OnDestroy {
   ];
 
   email = 'vishwakarmaakanshu@gmail.com';
-  emailAlt = 'aanshuvish@gmail.com';
+  emailAlt = 'akanshuvish@gmail.com';
   phone = '+91-8429245754';
   whatsapp = '+91-7049898326';
   location = 'Hyderabad, India';
