@@ -132,12 +132,26 @@
         These are sample themes, not the finished site. Click an image to open it.
       </p>
     </div>
+    <nav class="cat-chips" aria-label="Offer categories">
+      <button type="button" [class.on]="category() === null" [attr.aria-pressed]="category() === null" (click)="setCategory(null)">All</button>
+      <button type="button" [class.on]="category() === 'website'" [attr.aria-pressed]="category() === 'website'" (click)="setCategory('website')">Website</button>
+      <button type="button" [class.on]="category() === 'webapp'" [attr.aria-pressed]="category() === 'webapp'" (click)="setCategory('webapp')">Web app</button>
+      <button type="button" [class.on]="category() === 'ios'" [attr.aria-pressed]="category() === 'ios'" (click)="setCategory('ios')">Mobile app (iOS)</button>
+      <button type="button" [class.on]="category() === 'android'" [attr.aria-pressed]="category() === 'android'" (click)="setCategory('android')">Mobile app (Android)</button>
+    </nav>
+    @if (categoryLabel()) {
+      <h3 class="cat-heading">{{ categoryLabel() }}</h3>
+    }
+    @if (category() && visibleSamples().length === 0) {
+      <p class="cat-empty">No samples in this category yet.</p>
+    }
+    @if (visibleSamples().length) {
     <nav class="jumps" aria-label="Sample categories">
-      @for (group of samples; track group.id) {
+      @for (group of visibleSamples(); track group.id) {
         <a [href]="'offers#' + group.id" (click)="jump(group.id, $event)">{{ group.title }}</a>
       }
     </nav>
-    @for (group of samples; track group.id) {
+    @for (group of visibleSamples(); track group.id) {
       <section class="gallery" [id]="group.id" [attr.aria-label]="group.title">
         <h3>{{ group.title }}</h3>
         <div class="shots">
@@ -149,6 +163,7 @@
           }
         </div>
       </section>
+    }
     }
   </section>
 </article>

@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Pricing portrait</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      width: 720px;
+      height: 1280px;
+      overflow: hidden;
+      background: #100e0c;
+      color: #f6f1ea;
+      font-family: "DM Sans", "Segoe UI", sans-serif;
+    }
+    .stage {
+      position: relative;
+      width: 720px;
+      height: 1280px;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse 80% 28% at 50% 0%, rgba(232, 163, 58, 0.16), transparent 62%),
+        #100e0c;
+    }
+    .glow {
+      position: absolute;
+      width: 480px;
+      height: 480px;
+      left: 120px;
+      top: -120px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(232, 163, 58, 0.28), transparent 68%);
+      pointer-events: none;
+    }
+    .top {
+      position: absolute;
+      left: 40px;
+      right: 40px;
+      top: 32px;
+      height: 188px;
+      text-align: center;
+    }
+    .kicker {
+      margin: 0;
+      color: #ffd48a;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: baseline;
+      justify-content: center;
+      gap: 14px;
+      margin-top: 4px;
+      transform-origin: 50% 55%;
+    }
+    .badge b {
+      font-family: "Space Grotesk", "Segoe UI", sans-serif;
+      font-size: 112px;
+      line-height: 0.86;
+      letter-spacing: -0.05em;
+      color: #e8a33a;
+    }
+    .badge span {
+      font-size: 34px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #ffd48a;
+    }
+    .film {
+      position: absolute;
+      left: 36px;
+      right: 36px;
+      top: 228px;
+      bottom: 214px;
+      overflow: hidden;
+    }
+    .scene {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 4px 6px 8px;
+    }
+    .pop {
+      align-self: flex-start;
+      margin: 0 0 12px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: #e8a33a;
+      color: #1c1308;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    h1 {
+      margin: 0 0 16px;
+      font-family: "Space Grotesk", "Segoe UI", sans-serif;
+      font-size: 46px;
+      line-height: 1;
+      letter-spacing: -0.04em;
+    }
+    .lead {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin: 0 0 8px;
+      padding-bottom: 12px;
+      border-bottom: 2px solid rgba(232, 163, 58, 0.5);
+    }
+    .lead .label {
+      padding-bottom: 6px;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #ffd48a;
+    }
+    .money { text-align: right; }
+    .was {
+      position: relative;
+      display: inline-block;
+      color: #c9c0b4;
+      font-size: 24px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .was i {
+      position: absolute;
+      left: 0;
+      top: 54%;
+      height: 3px;
+      width: 0;
+      background: #e8a33a;
+    }
+    .now {
+      display: block;
+      color: #ffd48a;
+      font-family: "Space Grotesk", "Segoe UI", sans-serif;
+      font-size: 38px;
+      font-weight: 700;
+      line-height: 1.05;
+      white-space: nowrap;
+    }
+    .rows { display: grid; gap: 0; }
+    .row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 8px 14px;
+      align-items: center;
+      min-height: 84px;
+      padding: 8px 0;
+      border-top: 1px solid rgba(232, 163, 58, 0.28);
+    }
+    .row .name {
+      font-size: 26px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+    .row .now { font-size: 32px; }
+    .row .was { font-size: 20px; }
+    .note {
+      position: absolute;
+      left: 36px;
+      right: 36px;
+      bottom: 28px;
+      margin: 0;
+      padding: 16px 18px;
+      border: 1px solid rgba(232, 163, 58, 0.5);
+      border-radius: 16px;
+      background: #1c1814;
+      color: #f6f1ea;
+      font-size: 22px;
+      line-height: 1.35;
+      font-weight: 600;
+    }
+    .bar {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      height: 6px;
+      width: 720px;
+      background: #e8a33a;
+      transform-origin: left center;
+    }
+    .phone-row {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      height: 100%;
+    }
+    .phone {
+      width: 200px;
+      height: 400px;
+      flex: 0 0 200px;
+      border-radius: 34px;
+      padding: 12px;
+      background: #0e0c0a;
+      box-shadow: inset 0 0 0 2px rgba(232, 163, 58, 0.75);
+    }
+    .notch {
+      width: 72px;
+      height: 8px;
+      margin: 2px auto 12px;
+      border-radius: 8px;
+      background: #3a342c;
+    }
+    .screen {
+      height: 348px;
+      border-radius: 22px;
+      background: #16130f;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 16px 12px;
+      text-align: center;
+      overflow: hidden;
+    }
+    .screen .app {
+      margin: 0 0 10px;
+      color: #ffd48a;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+    .screen h2 {
+      margin: 0 0 12px;
+      font-family: "Space Grotesk", "Segoe UI", sans-serif;
+      font-size: 26px;
+      line-height: 1.05;
+    }
+    .screen .was { font-size: 16px; }
+    .screen .now { font-size: 26px; }
+    .shot-copy { flex: 1; min-width: 0; }
+    .shot-copy h1 { font-size: 42px; margin-bottom: 18px; }
+    .shot-copy .now { font-size: 44px; }
+    .shot-copy .was { font-size: 26px; }
+    .offpill {
+      display: inline-block;
+      margin-top: 16px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: #e8a33a;
+      color: #1c1308;
+      font-size: 22px;
+      font-weight: 800;
+      transform-origin: left center;
+    }
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <div class="glow" id="glow"></div>
+    <div class="top">
+      <p class="kicker" id="kicker">Pricing</p>
+      <div class="badge" id="badge"><b>60%</b><span>off</span></div>
+    </div>
+    <div class="film" id="film"></div>
+    <p class="note">60% off is already included. Hosting and the domain are quoted separately, before the build begins.</p>
+    <div class="bar" id="bar"></div>
+  </div>
+  <script>
+    const DURATION = 15;
+    const scenes = [
+      {
+        title: 'Personal website',
+        start: 0,
+        end: 2.75,
+        items: [
+          ['About and contact', '₹ 15,000', '₹ 6,000'],
+          ['With a blog', '₹ 25,000', '₹ 10,000'],
+          ['With a photo gallery', '₹ 28,000', '₹ 11,200'],
+          ['With resume and projects', '₹ 30,000', '₹ 12,000']
+        ]
+      },
+      {
+        title: 'Business website',
+        start: 2.55,
+        end: 5.15,
+        popular: true,
+        items: [
+          ['About 10 pages', '₹ 35,000', '₹ 14,000'],
+          ['With an enquiry form', '₹ 45,000', '₹ 18,000']
+        ]
+      },
+      {
+        title: 'Landing page',
+        start: 4.95,
+        end: 7.35,
+        items: [
+          ['Single page', '₹ 12,000', '₹ 4,800'],
+          ['With a lead form', '₹ 18,000', '₹ 7,200']
+        ]
+      },
+      {
+        title: 'Portfolio',
+        start: 7.15,
+        end: 9.7,
+        items: [
+          ['Personal portfolio', '₹ 20,000', '₹ 8,000'],
+          ['With case studies', '₹ 35,000', '₹ 14,000'],
+          ['With a resume page', '₹ 28,000', '₹ 11,200']
+        ]
+      },
+      {
+        title: 'Web app',
+        start: 9.5,
+        end: 13.05,
+        items: [
+          ['Dashboard', '₹ 60,000', '₹ 24,000'],
+          ['Admin panel', '₹ 80,000', '₹ 32,000'],
+          ['Custom tool', '₹ 70,000', '₹ 28,000']
+        ]
+      }
+    ];
+    const mobile = {
+      start: 12.85,
+      end: 15,
+      shots: [
+        { name: 'Android or iPhone', was: '₹ 80,000', now: '₹ 32,000', start: 12.85, end: 14.05 },
+        { name: 'Android and iPhone', was: '₹ 1,20,000', now: '₹ 48,000', start: 13.9, end: 15 }
+      ]
+    };
+
+    const ease = (p) => {
+      const x = Math.max(0, Math.min(1, p));
+      return 1 - Math.pow(1 - x, 3);
+    };
+
+    function money(was, now) {
+      const wrap = document.createElement('div');
+      wrap.className = 'money';
+      wrap.innerHTML = `<span class="was">${was}<i></i></span><span class="now">${now}</span>`;
+      return wrap;
+    }
+
+    const film = document.getElementById('film');
+    const built = scenes.map((scene) => {
+      const el = document.createElement('article');
+      el.className = 'scene';
+      if (scene.popular) {
+        const pop = document.createElement('p');
+        pop.className = 'pop';
+        pop.textContent = 'Most popular';
+        el.appendChild(pop);
+      }
+      const h = document.createElement('h1');
+      h.textContent = scene.title;
+      el.appendChild(h);
+      const lead = document.createElement('div');
+      lead.className = 'lead';
+      const label = document.createElement('div');
+      label.className = 'label';
+      label.textContent = 'Starting';
+      lead.appendChild(label);
+      lead.appendChild(money(scene.items[0][1], scene.items[0][2]));
+      el.appendChild(lead);
+      const rows = document.createElement('div');
+      rows.className = 'rows';
+      scene.items.forEach(([name, was, now]) => {
+        const row = document.createElement('div');
+        row.className = 'row';
+        const n = document.createElement('div');
+        n.className = 'name';
+        n.textContent = name;
+        row.appendChild(n);
+        row.appendChild(money(was, now));
+        rows.appendChild(row);
+      });
+      el.appendChild(rows);
+      film.appendChild(el);
+      return { scene, el, rows: [...rows.children], lead };
+    });
+
+    const mobileEl = document.createElement('article');
+    mobileEl.className = 'scene';
+    mobileEl.innerHTML = `
+      <div class="phone-row">
+        <div class="phone" id="phone">
+          <div class="notch"></div>
+          <div class="screen">
+            <p class="app">Mobile app</p>
+            <h2 id="mTitle"></h2>
+            <div class="money" id="mMoney"></div>
+          </div>
+        </div>
+        <div class="shot-copy">
+          <p class="kicker" style="text-align:left">Mobile app</p>
+          <h1 id="mBig"></h1>
+          <div class="money" id="mBigMoney"></div>
+          <div class="offpill" id="mPill">60% off</div>
+        </div>
+      </div>`;
+    film.appendChild(mobileEl);
+
+    function place(t, start, end) {
+      const enter = 0.32;
+      const exit = 0.26;
+      const life = end - start;
+      const local = t - start;
+      if (local < -0.04 || local > life + 0.04) return null;
+      let opacity = 1;
+      let y = 0;
+      const entering = start === 0 ? (local + 0.12) / enter : local / enter;
+      if (local < enter) {
+        const p = ease(entering);
+        opacity = p;
+        y = (1 - p) * 36;
+      } else if (end < DURATION - 0.05 && local > life - exit) {
+        const p = ease((local - (life - exit)) / exit);
+        opacity = 1 - p;
+        y = -32 * p;
+      }
+      return { opacity, y, local: Math.max(0, local) };
+    }
+
+    function paintMoney(root, local, delay) {
+      const was = root.querySelector('.was');
+      const strike = root.querySelector('.was i');
+      const now = root.querySelector('.now');
+      const shown = ease((local - delay) / 0.28);
+      const strikeP = ease((local - delay - 0.06) / 0.26);
+      const nowP = ease((local - delay - 0.1) / 0.3);
+      was.style.opacity = String(0.4 + 0.6 * shown);
+      strike.style.width = `${strikeP * 100}%`;
+      now.style.opacity = String(nowP);
+      now.style.transform = `translateX(${(1 - nowP) * 18}px)`;
+    }
+
+    function apply(t) {
+      document.getElementById('glow').style.transform =
+        `translate(${Math.sin(t * 1.3) * 36}px, ${Math.cos(t * 0.9) * 22}px)`;
+      let badgeLocal = 0;
+      let best = 0;
+      built.forEach(({ scene }) => {
+        const pos = place(t, scene.start, scene.end);
+        if (pos && pos.opacity > best) {
+          best = pos.opacity;
+          badgeLocal = pos.local;
+        }
+      });
+      const mobilePos = place(t, mobile.start, mobile.end);
+      if (mobilePos && mobilePos.opacity > best) badgeLocal = mobilePos.local;
+      const pop = badgeLocal < 0.4 ? 0.74 + 0.26 * ease(badgeLocal / 0.4) : 1 + Math.sin(t * 4.2) * 0.03;
+      document.getElementById('badge').style.transform = `scale(${pop})`;
+      document.getElementById('kicker').textContent = t >= mobile.start - 0.05 ? 'Mobile app' : 'Pricing';
+      document.getElementById('bar').style.transform = `scaleX(${Math.max(0.04, t / DURATION)})`;
+
+      built.forEach(({ scene, el, rows, lead }) => {
+        const pos = place(t, scene.start, scene.end);
+        if (!pos || pos.opacity < 0.02) {
+          el.style.opacity = '0';
+          el.style.visibility = 'hidden';
+          return;
+        }
+        el.style.visibility = 'visible';
+        el.style.opacity = String(pos.opacity);
+        const drift = Math.sin((t + scene.start) * 1.5) * 2;
+        el.style.transform = `translateY(${pos.y + drift}px)`;
+        paintMoney(lead.querySelector('.money'), pos.local, 0.02);
+        rows.forEach((row, index) => {
+          const delay = 0.12 + index * 0.16;
+          const p = ease((pos.local - delay) / 0.32);
+          row.style.opacity = String(p);
+          row.style.transform = `translateY(${(1 - p) * 14}px)`;
+          paintMoney(row.querySelector('.money'), pos.local, delay);
+        });
+      });
+
+      if (!mobilePos || mobilePos.opacity < 0.02) {
+        mobileEl.style.opacity = '0';
+        mobileEl.style.visibility = 'hidden';
+        return;
+      }
+      mobileEl.style.visibility = 'visible';
+      mobileEl.style.opacity = String(mobilePos.opacity);
+      mobileEl.style.transform = `translateY(${mobilePos.y + Math.sin(t * 2.2) * 3}px)`;
+      document.getElementById('phone').style.transform = `rotate(${Math.sin(t * 2.1) * 1.4}deg)`;
+      const shot = mobile.shots.find((item, index) => {
+        if (index === mobile.shots.length - 1) return t >= item.start;
+        return t >= item.start && t < mobile.shots[index + 1].start;
+      }) || mobile.shots[0];
+      const local = t - shot.start;
+      const swap = ease(Math.min(1, local / 0.14));
+      document.getElementById('mTitle').textContent = shot.name;
+      document.getElementById('mBig').textContent = shot.name;
+      const fill = (id) => {
+        const node = document.getElementById(id);
+        node.innerHTML = `<span class="was">${shot.was}<i></i></span><span class="now">${shot.now}</span>`;
+        paintMoney(node, local, 0.02);
+        node.style.opacity = String(swap);
+      };
+      fill('mMoney');
+      fill('mBigMoney');
+      document.getElementById('mPill').style.transform = `scale(${0.72 + 0.28 * swap + Math.sin(t * 6) * 0.03})`;
+    }
+
+    window.setReelTime = (time) => {
+      apply(Math.max(0, Math.min(time, DURATION - 0.04)));
+      return new Promise((resolve) => requestAnimationFrame(() => resolve()));
+    };
+    apply(0.12);
+    window.__reelReady = true;
+  </script>
+</body>
+</html>

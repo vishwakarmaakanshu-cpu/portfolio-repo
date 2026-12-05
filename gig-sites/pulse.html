@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Pulse Yard</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #10110f; color: #f4f6ef; font-family: "Segoe UI", Arial, sans-serif; }
+  header, main { width: min(1120px, calc(100% - 48px)); margin: 0 auto; }
+  header { height: 84px; display: flex; align-items: center; justify-content: space-between; }
+  .logo { font-weight: 800; letter-spacing: -0.04em; font-size: 22px; }
+  .logo span { color: #d6ff4a; }
+  nav { display: flex; gap: 26px; align-items: center; }
+  nav a { color: #f4f6ef; text-decoration: none; }
+  .go { background: #d6ff4a; color: #15160f; padding: 10px 14px; border-radius: 999px; font-weight: 750; }
+  .burger { display: none; width: 42px; height: 42px; border: 1px solid #d6ff4a; background: transparent; border-radius: 10px; }
+  .burger span { display: block; height: 2px; margin: 5px 10px; background: #d6ff4a; }
+  h1 { font-size: 86px; line-height: 0.88; letter-spacing: -0.05em; font-weight: 800; }
+  h1 em { font-style: normal; color: #d6ff4a; }
+  .lede { margin-top: 16px; color: #c9cec0; max-width: 420px; }
+  .classes { width: min(1120px, calc(100% - 48px)); margin: 34px auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .class { border: 1px solid #2c3124; border-radius: 16px; padding: 18px; background: #171910; }
+  .class strong { display: block; font-size: 22px; margin: 8px 0; }
+  .when { color: #d6ff4a; font-size: 13px; letter-spacing: 0.08em; }
+  @media (max-width: 800px) {
+    header, main, .classes { width: calc(100% - 28px); }
+    header { flex-wrap: wrap; height: auto; min-height: 68px; padding: 12px 0; }
+    nav { display: none; }
+    .burger { display: block; }
+    body.menu nav { display: flex; flex-basis: 100%; flex-direction: column; align-items: flex-start; position: static; background: #1b1e16; border: 1px solid #33401f; border-radius: 14px; padding: 14px; margin-top: 10px; }
+    h1, .lede { width: 330px; max-width: 100%; white-space: normal; }
+    h1 { font-size: 30px; line-height: 1.05; }
+    .classes { grid-template-columns: 1fr; margin-top: 18px; }
+  }
+</style>
+</head>
+<body>
+  <header>
+    <div class="logo">PULSE <span>YARD</span></div>
+    <button class="burger" aria-label="Menu"><span></span><span></span><span></span></button>
+    <nav>
+      <a href="#classes">Classes</a>
+      <a href="#trainers">Trainers</a>
+      <a href="#visit">Visit</a>
+      <a class="go" href="#visit">Book a class</a>
+    </nav>
+  </header>
+  <main>
+    <h1>Train <em>outside</em> the gym.</h1>
+    <p class="lede">Strength, conditioning, and open-yard sessions. Small groups. No machines in the way.</p>
+  </main>
+  <section class="classes" id="classes">
+    <article class="class"><div class="when">MON · 6:00</div><strong>Strength</strong><p>Barbell work for forty-five minutes.</p></article>
+    <article class="class"><div class="when">WED · 7:00</div><strong>Conditioning</strong><p>Intervals on the track beside the yard.</p></article>
+    <article class="class"><div class="when">SAT · 8:00</div><strong>Open yard</strong><p>A mixed session you can join once.</p></article>
+  </section>
+  <script>if (location.search.includes("menu=1")) document.body.classList.add("menu");</script>
+</body>
+</html>

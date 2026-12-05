@@ -19,5 +19,35 @@ export const routes: Routes = [
   { path: 'resume', component: ResumePage, title: 'Resume — Akanshu Vishwakarma' },
   { path: 'contact', component: ContactPage, title: 'Contact — Akanshu Vishwakarma' },
   { path: 'offers', component: OffersPage, title: 'Pricing — Akanshu Vishwakarma' },
+  {
+    path: 'convert',
+    loadComponent: () => import('./convert/convert-page').then((module) => module.ConvertPage),
+    title: 'File converter — Akanshu Vishwakarma'
+  },
+  {
+    path: 'kundli',
+    loadComponent: () => import('./jyotish/kundli').then((module) => module.KundliPage),
+    title: 'Kundali — Akanshu Vishwakarma'
+  },
+  {
+    path: 'match',
+    loadComponent: () => import('./jyotish/kundli').then((module) => module.KundliPage),
+    title: 'Kundali matching — Akanshu Vishwakarma'
+  },
+  {
+    path: 'calendar',
+    loadComponent: () => import('./jyotish/calendar').then((module) => module.CalendarPage),
+    title: 'Hindu calendar — Akanshu Vishwakarma'
+  },
+  {
+    path: 'svg',
+    loadComponent: () => import('./studio/svg-maker').then((module) => module.SvgMakerPage),
+    title: 'SVG maker — Akanshu Vishwakarma'
+  },
+  {
+    path: 'logo',
+    loadComponent: () => import('./studio/logo-maker').then((module) => module.LogoMakerPage),
+    title: 'Logo maker — Akanshu Vishwakarma'
+  },
   { path: '**', redirectTo: '' }
 ];

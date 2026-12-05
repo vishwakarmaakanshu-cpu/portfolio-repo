@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Marrow</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #efece6; color: #1c1a17; font-family: "Segoe UI", Georgia, sans-serif; }
+  header, main { width: min(1120px, calc(100% - 48px)); margin: 0 auto; }
+  header { height: 84px; display: flex; align-items: center; justify-content: space-between; }
+  .logo { font-weight: 750; letter-spacing: 0.18em; font-size: 14px; }
+  nav { display: flex; gap: 28px; align-items: center; }
+  nav a { color: #1c1a17; text-decoration: none; font-size: 15px; }
+  .go { border: 1px solid #1c1a17; padding: 10px 14px; border-radius: 999px; }
+  .burger { display: none; width: 42px; height: 42px; border: 1px solid #1c1a17; background: transparent; border-radius: 10px; }
+  .burger span { display: block; height: 2px; margin: 5px 10px; background: #1c1a17; }
+  h1 { font-family: Georgia, "Times New Roman", serif; font-weight: 500; font-size: 84px; line-height: 0.92; letter-spacing: -0.04em; max-width: 760px; }
+  .lede { margin-top: 22px; max-width: 460px; font-size: 18px; line-height: 1.45; color: #4d483f; }
+  .works { margin: 36px auto 28px; width: min(1120px, calc(100% - 48px)); display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 14px; }
+  .work { min-height: 250px; border-radius: 18px; padding: 18px; display: flex; flex-direction: column; justify-content: space-between; color: #f6f3ee; }
+  .work b { font-family: Georgia, serif; font-size: 28px; font-weight: 500; }
+  .work span { font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; }
+  .a { background: linear-gradient(160deg, #8d4a38, #2c211c); }
+  .b { background: linear-gradient(180deg, #315c57, #17332f); }
+  .c { background: linear-gradient(200deg, #c9843d, #5c3a22); }
+  @media (max-width: 800px) {
+    header, main, .works { width: calc(100% - 28px); }
+    header { flex-wrap: wrap; height: auto; min-height: 68px; padding: 12px 0; }
+    nav { display: none; }
+    .burger { display: block; }
+    body.menu nav { display: flex; flex-basis: 100%; flex-direction: column; align-items: flex-start; gap: 12px; position: static; background: #fff; border: 1px solid #ddd4c8; border-radius: 14px; padding: 16px; margin-top: 10px; }
+    h1, .lede { width: 330px; max-width: 100%; white-space: normal; }
+    h1 { font-size: 34px; line-height: 1.02; }
+    .works { grid-template-columns: 1fr; }
+    .work { min-height: 112px; }
+  }
+</style>
+</head>
+<body>
+  <header>
+    <div class="logo">MARROW</div>
+    <button class="burger" aria-label="Menu"><span></span><span></span><span></span></button>
+    <nav>
+      <a href="#work">Work</a>
+      <a href="#studio">Studio</a>
+      <a href="#contact">Contact</a>
+      <a class="go" href="#contact">Start a project</a>
+    </nav>
+  </header>
+  <main>
+    <h1>Rooms with a quieter structure.</h1>
+    <p class="lede">An architecture studio for houses, courtyards, and the rooms people actually live in.</p>
+  </main>
+  <section class="works" id="work">
+    <article class="work a"><span>01 — Pune</span><b>House on a lane</b></article>
+    <article class="work b"><span>02 — Kochi</span><b>Courtyard office</b></article>
+    <article class="work c"><span>03 — Jaipur</span><b>Reading room</b></article>
+  </section>
+  <script>if (location.search.includes("menu=1")) document.body.classList.add("menu");</script>
+</body>
+</html>

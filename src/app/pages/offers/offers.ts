@@ -1,4 +1,6 @@
-import { afterNextRender, Component, ElementRef, HostListener, inject, OnDestroy, signal } from '@angular/core';
+import { afterNextRender, Component, computed, ElementRef, HostListener, inject, OnDestroy, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, Router } from '@angular/router';
 
 type Currency = 'inr' | 'usd';
 
@@ -22,11 +24,21 @@ type OfferSample = {
   caption: string;
 };
 
+type SampleCat = 'website' | 'webapp' | 'ios' | 'android';
+
 type SampleGroup = {
   id: string;
   title: string;
+  cat: SampleCat;
   items: OfferSample[];
 };
+
+function tagSamples(groups: Array<Omit<SampleGroup, 'cat'>>): SampleGroup[] {
+  return groups.map((group) => ({
+    ...group,
+    cat: group.id === 'sample-webapp' ? 'webapp' : 'website'
+  }));
+}
 
 function themeSample(src: string, caption: string, alt: string): OfferSample {
   return { src, alt, caption };
@@ -51,12 +63,26 @@ function businessSamples(folder: string, title: string, count = 3): OfferSample[
 })
 export class OffersPage implements OnDestroy {
   private readonly host = inject(ElementRef<HTMLElement>);
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
   private equalize?: ResizeObserver;
   private matching = false;
   readonly currency = signal<Currency>(this.countryCurrency());
   private readonly usdPerInr = signal(1 / 92.94);
+  readonly category = signal<SampleCat | null>(null);
 
   constructor() {
+    this.route.queryParamMap.pipe(takeUntilDestroyed()).subscribe((params) => {
+      const cat = params.get('cat');
+      const next = cat === 'website' || cat === 'webapp' || cat === 'ios' || cat === 'android' ? cat : null;
+      this.category.set(next);
+      if (!next) {
+        return;
+      }
+      window.setTimeout(() => {
+        document.getElementById('offer-samples')?.scrollIntoView({ block: 'start' });
+      }, 40);
+    });
     afterNextRender(() => {
       const grid = this.host.nativeElement.querySelector('.price-grid');
       if (!grid) return;
@@ -180,7 +206,7 @@ export class OffersPage implements OnDestroy {
     }
   ];
 
-  readonly samples: SampleGroup[] = [
+  readonly samples: SampleGroup[] = tagSamples([
     {
       id: 'sample-personal',
       title: 'Personal website',
@@ -322,7 +348,38 @@ export class OffersPage implements OnDestroy {
     },
     { id: 'sample-college', title: 'College', items: businessSamples('college', 'College', 3) },
     { id: 'sample-news', title: 'News portal', items: businessSamples('news', 'News portal', 3) }
-  ];
+  ]);
+
+  readonly visibleSamples = computed(() => {
+    const cat = this.category();
+    if (!cat) {
+      return this.samples;
+    }
+    return this.samples.filter((group) => group.cat === cat);
+  });
+
+  categoryLabel(): string {
+    switch (this.category()) {
+      case 'website':
+        return 'Website';
+      case 'webapp':
+        return 'Web app';
+      case 'ios':
+        return 'Mobile app (iOS)';
+      case 'android':
+        return 'Mobile app (Android)';
+      default:
+        return '';
+    }
+  }
+
+  setCategory(cat: SampleCat | null): void {
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { cat },
+      queryParamsHandling: 'merge'
+    });
+  }
 
   active: OfferSample | null = null;
 

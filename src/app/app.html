@@ -22,7 +22,80 @@
         <a href="#faq" [class.active]="activeSection === 'faq'" (click)="goTo('faq', $event)">FAQ</a>
         <a href="#contact" [class.active]="activeSection === 'contact'" (click)="goTo('contact', $event)">Contact</a>
         <a href="resume.html" (click)="closeMenu()">Resume</a>
-        <a class="menu-cta" routerLink="/offers" (click)="closeMenu()">Pricing</a>
+        <div
+          class="studio"
+          [class.open]="studioOpen"
+          (mouseenter)="onStudioEnter()"
+          (mouseleave)="onStudioLeave()"
+          (focusin)="onStudioFocusIn()"
+          (focusout)="onStudioFocusOut($event)"
+        >
+          <button
+            type="button"
+            class="studio-toggle"
+            [class.active]="studioActive"
+            [attr.aria-expanded]="studioOpen"
+            aria-controls="studio-menu"
+            aria-haspopup="true"
+            (click)="onStudioClick()"
+          >
+            Studio
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+          <div
+            id="studio-menu"
+            class="studio-panel"
+            [attr.inert]="studioOpen ? null : ''"
+            [attr.aria-hidden]="studioOpen ? null : 'true'"
+          >
+            <div class="studio-card">
+              <div class="studio-group">
+                <p>Tools</p>
+                <a routerLink="/convert" [queryParams]="{ section: 'files' }" [class.active]="filesOpen" (click)="closeMenu()">File converter</a>
+                <a routerLink="/convert" [queryParams]="{ section: 'cv' }" [class.active]="cvOpen" (click)="closeMenu()">CV maker</a>
+                <a routerLink="/convert" [queryParams]="{ section: 'calculator' }" [class.active]="calcOpen" (click)="closeMenu()">Calculator</a>
+                <a routerLink="/convert" [queryParams]="{ section: 'currency' }" [class.active]="currencyOpen" (click)="closeMenu()">Currency</a>
+                <a routerLink="/svg" [class.active]="svgOpen" (click)="closeMenu()">SVG maker</a>
+                <a routerLink="/logo" [class.active]="logoOpen" (click)="closeMenu()">Logo maker</a>
+              </div>
+              <div class="studio-group">
+                <p>Jyotish</p>
+                <a routerLink="/kundli" [class.active]="kundliOpen" (click)="closeMenu()">Kundali</a>
+                <a routerLink="/calendar" [class.active]="calendarOpen" (click)="closeMenu()">Calendar</a>
+              </div>
+              <div class="studio-group studio-pricing">
+                <p>Pricing</p>
+                <a routerLink="/offers" [class.active]="pricingOpen" (click)="closeMenu()">Pricing</a>
+                <a routerLink="/offers" [queryParams]="{ cat: 'website' }" [class.active]="websiteOpen" (click)="closeMenu()">Website</a>
+                <a routerLink="/offers" [queryParams]="{ cat: 'webapp' }" [class.active]="webappOpen" (click)="closeMenu()">Web app</a>
+                <div
+                  class="studio-nest"
+                  [class.open]="mobileOpen"
+                  (mouseenter)="onMobileEnter()"
+                  (mouseleave)="onMobileLeave()"
+                  (focusin)="onMobileFocusIn()"
+                  (focusout)="onMobileFocusOut($event)"
+                >
+                  <button
+                    type="button"
+                    class="studio-nest-toggle"
+                    [class.active]="mobileCatOpen"
+                    [attr.aria-expanded]="mobileOpen"
+                    aria-haspopup="true"
+                    (click)="onMobileClick()"
+                  >
+                    Mobile app
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+                  </button>
+                  <div class="studio-nest-panel">
+                    <a routerLink="/offers" [queryParams]="{ cat: 'ios' }" [class.active]="iosOpen" (click)="closeMenu()">iOS app</a>
+                    <a routerLink="/offers" [queryParams]="{ cat: 'android' }" [class.active]="androidOpen" (click)="closeMenu()">Android app</a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
       </nav>
 
       <button
@@ -37,8 +110,6 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
         }
       </button>
-
-      <a class="nav-cta" routerLink="/offers" (click)="closeMenu()">Pricing</a>
 
       <button
         class="menu"
@@ -55,19 +126,19 @@
     </div>
   </header>
 
-  @if (offersOpen) {
+  @if (pageOpen) {
     <router-outlet />
   } @else {
   <main id="main">
     <section id="home" class="hero wrap">
       <div class="hero-copy">
         <p class="status"><i></i> Open to opportunities anywhere · Immediate joiner</p>
-        <p class="eyebrow">Software Engineer</p>
+        <p class="eyebrow">Software Engineer | Full Stack Developer | UI/UX Enthusiast</p>
         <h1>Akanshu Vishwakarma</h1>
         <p class="lead">
-          UI developer with 8 years of experience building responsive web applications.
-          I work in Angular, React, TypeScript, and REST APIs, with reusable components and Agile delivery.
+          I build powerful digital experiences by combining creative UI/UX design with modern frontend and backend technologies. With 8 years of experience, I specialize in Angular, React, TypeScript, Node.js, PHP, and REST API integration. From crafting intuitive interfaces to developing scalable web applications, I turn complex ideas into seamless, high-performing digital solutions.
         </p>
+        <p class="hero-tagline">Design. Develop. Integrate. Deliver.</p>
         <div class="actions">
           <a class="btn primary" href="resume.html">View resume</a>
           <a class="btn ghost" href="#projects" (click)="goTo('projects', $event)">View projects</a>
@@ -75,18 +146,17 @@
       </div>
 
       <figure class="portrait-card">
-        <img
+        <video
           class="portrait"
-          [class.ready]="showPhoto"
-          src="profile.png"
-          alt="Akanshu Vishwakarma"
-          (load)="showPhoto = true"
-          (error)="showPhoto = false"
-        />
-        <div class="portrait-fallback" [hidden]="showPhoto" aria-hidden="true">
-          <strong>AV</strong>
-        </div>
-        <figcaption>Software Engineer</figcaption>
+          src="videos/motion-reel.mp4"
+          autoplay
+          muted
+          [muted]="true"
+          playsinline
+          loop
+          preload="auto"
+          aria-label="Motion reel"
+        ></video>
       </figure>
     </section>
 
@@ -312,68 +382,70 @@
 
     <section id="services" class="section wrap">
       <div class="service-stage">
-        <div class="matrix-rain" aria-hidden="true">
-          @for (drop of matrixDrops; track drop.id) {
-            <span
-              [style.animation-duration]="drop.speed"
-              [style.animation-delay]="drop.delay"
-              [style.font-size]="drop.size"
-              [style.filter]="'blur(' + drop.blur + ')'"
-              [style.opacity]="drop.opacity"
-              [style.color]="drop.color"
-              [style.left]="drop.left">
-              @for (glyph of drop.glyphs; track $index) {
-                <i [style.font-size]="glyph.size">{{ glyph.char }}</i>
-              }
-            </span>
-          }
-        </div>
         <div class="section-head">
           <p class="kicker">Services</p>
           <h2>Design, interfaces, and the pages people actually use.</h2>
         </div>
         <div class="service-grid">
-          <article class="service-card">
-            <div class="service-art">
-              <img src="services/ui-ux.png?v=gold" alt="" />
-            </div>
+          <article class="service-card" tabindex="0">
+            <div class="service-art"><img src="services/ui-ux-clear.png" alt="" /></div>
             <h3>UI/UX Design</h3>
+            <p>Screens and flows that are clear the first time someone uses them.</p>
           </article>
-          <article class="service-card">
-            <div class="service-art">
-              <img src="services/web-app.png?v=gold" alt="" />
-            </div>
+          <article class="service-card" tabindex="0">
+            <div class="service-art"><img src="services/web-app-clear.png" alt="" /></div>
             <h3>Web Application Development</h3>
+            <p>A working web tool, from the first screen through to the last action.</p>
           </article>
-          <article class="service-card">
-            <div class="service-art">
-              <img src="services/software-ui.png?v=gold" alt="" />
-            </div>
+          <article class="service-card" tabindex="0">
+            <div class="service-art"><img src="services/software-ui-clear.png" alt="" /></div>
             <h3>Software Interface Design</h3>
+            <p>Layouts for software people open and use every day.</p>
           </article>
-          <article class="service-card">
-            <div class="service-art">
-              <img src="services/coding.png?v=gold" alt="" />
-            </div>
+          <article class="service-card" tabindex="0">
+            <div class="service-art"><img src="services/coding.png" alt="" /></div>
             <h3>Coding</h3>
+            <p>Front-end code in Angular, React, and TypeScript.</p>
           </article>
-          <article class="service-card">
-            <div class="service-art">
-              <img src="services/scripting.png?v=gold" alt="" />
-            </div>
+          <article class="service-card" tabindex="0">
+            <div class="service-art"><img src="services/scripting.png" alt="" /></div>
             <h3>Scripting</h3>
+            <p>Small scripts that repeat a task so you do not have to.</p>
           </article>
-          <article class="service-card">
-            <div class="service-art">
-              <img src="services/landing.png?v=gold" alt="" />
-            </div>
+          <article class="service-card" tabindex="0">
+            <div class="service-art"><img src="services/landing-clear.png" alt="" /></div>
             <h3>Landing Page &amp; Conversion Optimization</h3>
+            <p>One page shaped so a visit can become an enquiry.</p>
           </article>
-          <article class="service-card">
-            <div class="service-art">
-              <img src="services/commerce.png?v=gold" alt="" />
-            </div>
+          <article class="service-card" tabindex="0">
+            <div class="service-art"><img src="services/qa.png" alt="" /></div>
+            <h3>Testing &amp; Quality Assurance</h3>
+            <p>Checks for bugs, browsers, and broken flows before launch.</p>
+          </article>
+          <article class="service-card" tabindex="0">
+            <div class="service-art"><img src="services/cloud.png" alt="" /></div>
+            <h3>Cloud &amp; Deployment</h3>
+            <p>The build goes live, and stays up after release.</p>
+          </article>
+          <article class="service-card" tabindex="0">
+            <div class="service-art"><img src="services/backend.png" alt="" /></div>
+            <h3>Backend Development</h3>
+            <p>Data and logic for the parts a visitor never sees.</p>
+          </article>
+          <article class="service-card" tabindex="0">
+            <div class="service-art"><img src="services/server.png" alt="" /></div>
+            <h3>Server-side development</h3>
+            <p>Server code that answers the page, the form, and the login.</p>
+          </article>
+          <article class="service-card" tabindex="0">
+            <div class="service-art"><img src="services/api.png" alt="" /></div>
+            <h3>API &amp; System Integration</h3>
+            <p>Connect the site to the tools and data you already use.</p>
+          </article>
+          <article class="service-card" tabindex="0">
+            <div class="service-art"><img src="services/commerce-clear.png" alt="" /></div>
             <h3>Responsive &amp; Performance Optimization</h3>
+            <p>Pages that stay fast and fit a phone as well as a desktop.</p>
           </article>
         </div>
       </div>

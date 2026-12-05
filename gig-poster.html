@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Website design gig poster</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1280px;
+    height: 769px;
+    overflow: hidden;
+    background: #0c0b09;
+  }
+  .poster {
+    width: 1280px;
+    height: 769px;
+    padding: 16px 16px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    background:
+      radial-gradient(820px 280px at 8% 0%, rgba(212, 180, 131, 0.18), transparent 62%),
+      linear-gradient(180deg, #16130f 0%, #0c0b09 42%);
+    color: #f6f1e8;
+    font-family: "Segoe UI", Arial, sans-serif;
+  }
+  header {
+    height: 58px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 8px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .mark {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    background: #d4b483;
+    color: #1a140c;
+    font-weight: 750;
+    font-size: 16px;
+    display: grid;
+    place-items: center;
+    letter-spacing: -0.04em;
+  }
+  h1 {
+    font-size: 34px;
+    font-weight: 680;
+    letter-spacing: -0.045em;
+    line-height: 1;
+  }
+  h1 span { color: #d4b483; }
+  .meta {
+    color: #cbbfae;
+    font-size: 14px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  .grid {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 12px;
+    min-height: 0;
+  }
+  .card {
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    border-radius: 14px;
+    overflow: hidden;
+    background: #11100e;
+    border: 1px solid rgba(212, 180, 131, 0.28);
+    box-shadow: 0 14px 28px rgba(0, 0, 0, 0.35);
+  }
+  .tag {
+    height: 30px;
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 12px;
+    background: #17140f;
+    color: #f3eadc;
+    font-size: 13px;
+    font-weight: 650;
+    letter-spacing: 0.02em;
+  }
+  .tag i {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #d4b483;
+    display: block;
+  }
+  .card img {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    object-fit: cover;
+    object-position: top center;
+    display: block;
+  }
+</style>
+</head>
+<body>
+  <div class="poster">
+    <header>
+      <div class="brand">
+        <div class="mark">AV</div>
+        <h1>Website <span>design</span></h1>
+      </div>
+      <div class="meta">Personal · Business · Landing · Portfolio</div>
+    </header>
+    <div class="grid">
+      <article class="card">
+        <div class="tag"><i></i>Personal site</div>
+        <img src="public/chat-samples/sample-personal-dark.jpg" alt="Personal website" />
+      </article>
+      <article class="card">
+        <div class="tag"><i></i>Business site</div>
+        <img src="public/chat-samples/sample-business-navy.jpg" alt="Business website" />
+      </article>
+      <article class="card">
+        <div class="tag"><i></i>Landing page</div>
+        <img src="public/chat-samples/sample-landing-coral.jpg" alt="Landing page" />
+      </article>
+      <article class="card">
+        <div class="tag"><i></i>Portfolio</div>
+        <img src="public/chat-samples/sample-portfolio-dark.jpg" alt="Portfolio" />
+      </article>
+    </div>
+  </div>
+</body>
+</html>

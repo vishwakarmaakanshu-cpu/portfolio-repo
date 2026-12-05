@@ -1,0 +1,307 @@
+<section class="convert">
+  <header class="intro">
+    <p class="kicker">Free converter</p>
+    <h1>Convert Privately. <span>Download Instantly.</span></h1>
+    <p class="lead">{{ lead() }}</p>
+    <a class="back" routerLink="/">Back to the site</a>
+  </header>
+
+  <div class="suite" role="tablist" aria-label="Choose a converter">
+    <button type="button" role="tab" [class.active]="section() === 'files'" [attr.aria-selected]="section() === 'files'" (click)="choose('files')">File converter</button>
+    @if (currencyVisible()) {
+      <button type="button" role="tab" [class.active]="section() === 'currency'" [attr.aria-selected]="section() === 'currency'" (click)="choose('currency')">Currency converter</button>
+    }
+    <button type="button" role="tab" [class.active]="section() === 'calculator'" [attr.aria-selected]="section() === 'calculator'" (click)="choose('calculator')">Calculator</button>
+    <button type="button" role="tab" [class.active]="section() === 'cv'" [attr.aria-selected]="section() === 'cv'" (click)="choose('cv')">CV maker</button>
+  </div>
+  @if (currencyVisible()) {
+    <button class="admin-link" type="button" (click)="signOut()">Log out</button>
+  } @else {
+    <button class="admin-link" type="button" (click)="openAdmin()">Admin</button>
+  }
+
+  @if (adminOpen()) {
+    <button class="modal-backdrop" type="button" aria-label="Close" (click)="closeAdmin()"></button>
+    <form class="panel modal admin-card" role="dialog" aria-modal="true" aria-labelledby="admin-title" (submit)="$event.preventDefault(); signIn()">
+      <button class="modal-x" type="button" (click)="closeAdmin()">Close</button>
+      <div class="panel-head">
+        <div>
+          <h2 id="admin-title">Admin</h2>
+          <p>The currency tool opens only for the admin email.</p>
+        </div>
+      </div>
+      <label class="wide">
+        Email
+        <input type="email" autocomplete="username" [value]="adminEmailInput()" (input)="onAdminEmail($event)" />
+      </label>
+      <label class="wide">
+        Password
+        <input type="password" autocomplete="current-password" [value]="adminPassInput()" (input)="onAdminPass($event)" />
+      </label>
+      @if (adminError()) {
+        <p class="message error" role="alert">{{ adminError() }}</p>
+      }
+      <div class="actions">
+        <button class="go" type="submit">Sign in</button>
+      </div>
+    </form>
+  }
+
+  @if (section() === 'files') {
+  <div class="tool-grid">
+    @for (item of tools; track item.id) {
+      <button
+        type="button"
+        [class.active]="tool() === item.id"
+        [attr.aria-pressed]="tool() === item.id"
+        (click)="pick(item.id)"
+      >
+        <span class="marks" aria-hidden="true">
+          @for (mark of item.marks; track $index) {
+            @if ($index > 0 && item.join === 'arrow') {
+              <span class="join arrow"></span>
+            }
+            @if ($index > 0 && item.join === 'plus') {
+              <span class="join plus">+</span>
+            }
+            <app-file-mark [label]="mark.label" [tone]="mark.tone" [glyph]="mark.glyph ?? 'none'" [stack]="mark.stack ?? false" />
+          }
+        </span>
+        <strong>{{ item.name }}</strong>
+        <span>{{ item.detail }}</span>
+      </button>
+    }
+  </div>
+
+  @if (tool() === 'to-jpg') {
+    <button class="modal-backdrop" type="button" aria-label="Close" (click)="closeJpg()"></button>
+  }
+
+  <form
+    class="panel"
+    [class.modal]="tool() === 'to-jpg'"
+    [attr.role]="tool() === 'to-jpg' ? 'dialog' : null"
+    [attr.aria-modal]="tool() === 'to-jpg' ? true : null"
+    [attr.aria-labelledby]="'convert-title'"
+    (submit)="$event.preventDefault(); convert()"
+  >
+    @if (tool() === 'to-jpg') {
+      <button #jpgClose class="modal-x" type="button" (click)="closeJpg()" [disabled]="busy()">Close</button>
+    }
+    <div class="panel-head">
+      <span class="marks" aria-hidden="true">
+        @for (mark of current().marks; track $index) {
+          @if ($index > 0 && current().join === 'arrow') {
+            <span class="join arrow"></span>
+          }
+          @if ($index > 0 && current().join === 'plus') {
+            <span class="join plus">+</span>
+          }
+          <app-file-mark [label]="mark.label" [tone]="mark.tone" [glyph]="mark.glyph ?? 'none'" [stack]="mark.stack ?? false" />
+        }
+      </span>
+      <div>
+        <h2 id="convert-title">{{ title() }}</h2>
+        <p>{{ note() }}</p>
+      </div>
+    </div>
+
+    <label
+      class="drop"
+      [class.hot]="dragging()"
+      (dragover)="onDragOver($event)"
+      (dragleave)="onDragLeave($event)"
+      (drop)="onDrop($event)"
+    >
+      <input type="file" [accept]="accept()" [multiple]="multiple()" [disabled]="busy()" (change)="onPick($event)" />
+      <strong>{{ multiple() ? 'Drop files here, or browse' : 'Drop a file here, or browse' }}</strong>
+      <span>{{ dropHint() }}</span>
+    </label>
+
+    @if (files().length) {
+      <ul class="files">
+        @for (file of files(); track $index) {
+          <li>
+            <app-file-mark [label]="fileMark(file).label" [tone]="fileMark(file).tone" />
+            <span class="file-name">{{ file.name }}</span>
+            <span class="file-size">{{ size(file) }}</span>
+            @if (multiple()) {
+              <button type="button" (click)="move($index, -1)" [disabled]="$index === 0 || busy()">Up</button>
+              <button type="button" (click)="move($index, 1)" [disabled]="$index === files().length - 1 || busy()">Down</button>
+            }
+            <button type="button" (click)="remove($index)" [disabled]="busy()">Remove</button>
+          </li>
+        }
+      </ul>
+      @if (files().length > 1) {
+        <button class="text-btn" type="button" (click)="clear()" [disabled]="busy()">Remove all</button>
+      }
+    }
+
+    <div class="options">
+      @switch (tool()) {
+        @case ('images-pdf') {
+          <label>
+            Page
+            <select [value]="paper()" (change)="onPaper($event)" [disabled]="busy()">
+              <option value="a4">A4</option>
+              <option value="letter">Letter</option>
+              <option value="fit">Match the picture</option>
+            </select>
+          </label>
+          <label>
+            Margin
+            <select [value]="'' + margin()" (change)="onMargin($event)" [disabled]="busy()">
+              <option value="0">None</option>
+              <option value="24">Narrow</option>
+              <option value="48">Wide</option>
+            </select>
+          </label>
+        }
+        @case ('image-format') {
+          <label>
+            Save as
+            <select [value]="imageFormat()" (change)="onImageFormat($event)" [disabled]="busy()">
+              <option value="jpeg">JPEG</option>
+              <option value="png">PNG</option>
+              <option value="webp">WebP</option>
+            </select>
+          </label>
+          @if (imageFormat() !== 'png') {
+            <label>
+              Quality {{ quality() }}%
+              <input type="range" min="50" max="100" step="1" [value]="quality()" (input)="onQuality($event)" [disabled]="busy()" />
+            </label>
+          }
+        }
+        @case ('to-jpg') {
+          <label>
+            Quality {{ quality() }}%
+            <input type="range" min="50" max="100" step="1" [value]="quality()" (input)="onQuality($event)" [disabled]="busy()" />
+          </label>
+        }
+        @case ('pdf-images') {
+          <label>
+            Save as
+            <select [value]="pageFormat()" (change)="onPageFormat($event)" [disabled]="busy()">
+              <option value="jpeg">JPEG</option>
+              <option value="png">PNG</option>
+            </select>
+          </label>
+          <label>
+            Detail
+            <select [value]="'' + scale()" (change)="onScale($event)" [disabled]="busy()">
+              <option value="1.5">Screen</option>
+              <option value="2">Sharp</option>
+            </select>
+          </label>
+        }
+        @case ('rotate-pdf') {
+          <label>
+            Turn
+            <select [value]="'' + turn()" (change)="onTurn($event)" [disabled]="busy()">
+              <option value="90">90° clockwise</option>
+              <option value="180">180°</option>
+              <option value="270">90° counter-clockwise</option>
+            </select>
+          </label>
+        }
+        @case ('extract-pdf') {
+          <label class="wide">
+            Pages
+            <input type="text" [value]="pageSpec()" (input)="onPageSpec($event)" [disabled]="busy()" placeholder="1-3, 5" inputmode="text" />
+          </label>
+        }
+      }
+    </div>
+
+    <div class="actions">
+      <button class="go" type="submit" [disabled]="busy()">
+        {{ busy() ? 'Converting…' : 'Convert and download' }}
+      </button>
+    </div>
+
+    @if (error()) {
+      <p class="message error" role="alert">{{ error() }}</p>
+    }
+    @if (status()) {
+      <p class="message ok" role="status">{{ status() }}</p>
+    }
+  </form>
+  }
+
+  @if (currencyVisible() && section() === 'currency') {
+    <form class="panel money" (submit)="$event.preventDefault(); convertCurrency()">
+      <div>
+        <h2>Currency converter</h2>
+        <p>Pick two currencies. The rate is loaded when you convert, and the amount is not uploaded.</p>
+      </div>
+      <label>
+        Amount
+        <input type="text" inputmode="decimal" [value]="amount()" (input)="onAmount($event)" [disabled]="rateBusy()" />
+      </label>
+      <div class="pair">
+        <label>
+          From
+          <select [value]="fromCode()" (change)="onFrom($event)" [disabled]="rateBusy()">
+            @for (item of currencies; track item[0]) {
+              <option [value]="item[0]">{{ item[0] }} · {{ item[1] }}</option>
+            }
+          </select>
+        </label>
+        <button class="swap" type="button" (click)="swapCurrencies()" [disabled]="rateBusy()" aria-label="Swap currencies">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 8h13" />
+            <path d="M14 4l4 4-4 4" />
+            <path d="M20 16H7" />
+            <path d="M10 12l-4 4 4 4" />
+          </svg>
+        </button>
+        <label>
+          To
+          <select [value]="toCode()" (change)="onTo($event)" [disabled]="rateBusy()">
+            @for (item of currencies; track item[0]) {
+              <option [value]="item[0]">{{ item[0] }} · {{ item[1] }}</option>
+            }
+          </select>
+        </label>
+      </div>
+      <div class="actions">
+        <button class="go" type="submit" [disabled]="rateBusy()">{{ rateBusy() ? 'Loading rate…' : 'Convert' }}</button>
+      </div>
+      @if (rateText()) {
+        <p class="result">{{ rateText() }}</p>
+      }
+      @if (rateNote()) {
+        <p class="message ok">{{ rateNote() }}</p>
+      }
+      @if (rateError()) {
+        <p class="message error" role="alert">{{ rateError() }}</p>
+      }
+    </form>
+  }
+
+  @if (section() === 'calculator') {
+    <div class="panel calc">
+      <div>
+        <h2>Calculator</h2>
+        <p>Add, subtract, multiply, and divide. Nothing leaves this device.</p>
+      </div>
+      <output>{{ display() }}</output>
+      <div class="keys">
+        @for (key of calcKeys; track key) {
+          <button
+            type="button"
+            [class.op]="key === '÷' || key === '×' || key === '−' || key === '+'"
+            [class.eq]="key === '='"
+            (click)="press(key)"
+          >{{ key }}</button>
+        }
+      </div>
+    </div>
+  }
+
+  @if (section() === 'cv') {
+    <app-cv-maker />
+  }
+</section>

@@ -1,0 +1,86 @@
+<section class="maker">
+  <header class="intro">
+    <p class="kicker">SVG maker</p>
+    <h1>Draw in the browser.</h1>
+    <p class="lead">Add shapes and text, then download SVG or PNG. Nothing is uploaded.</p>
+  </header>
+
+  <div class="layout">
+    <div class="tools">
+      <div class="adds">
+        <button type="button" (click)="add('rect')">Rectangle</button>
+        <button type="button" (click)="add('ellipse')">Ellipse</button>
+        <button type="button" (click)="add('line')">Line</button>
+        <button type="button" (click)="add('text')">Text</button>
+      </div>
+      <ul class="layers" aria-label="Layers">
+        @for (shape of shapes(); track shape.id) {
+          <li>
+            <button type="button" [class.active]="shape.id === selectedId()" (click)="select(shape.id)">{{ label(shape) }}</button>
+          </li>
+        }
+      </ul>
+      @if (selected(); as shape) {
+        <form class="panel" (submit)="$event.preventDefault()">
+          <label>Fill <input type="color" [value]="shape.fill" (input)="patch('fill', $event)" /></label>
+          <label>Stroke <input type="color" [value]="shape.stroke" (input)="patch('stroke', $event)" /></label>
+          <label>Stroke width <input type="number" min="0" [value]="shape.strokeWidth" (input)="patch('strokeWidth', $event)" /></label>
+          <label>X <input type="number" [value]="shape.x" (input)="patch('x', $event)" /></label>
+          <label>Y <input type="number" [value]="shape.y" (input)="patch('y', $event)" /></label>
+          <label>Width <input type="number" [value]="shape.width" (input)="patch('width', $event)" /></label>
+          <label>Height <input type="number" [value]="shape.height" (input)="patch('height', $event)" /></label>
+          <label>Font size <input type="number" min="8" [value]="shape.fontSize" (input)="patch('fontSize', $event)" /></label>
+          <label>Text <input [value]="shape.text" (input)="patch('text', $event)" /></label>
+          <button type="button" class="danger" (click)="remove()">Delete</button>
+        </form>
+      }
+    </div>
+
+    <div class="stage">
+      <div class="mover" role="group" aria-label="Move and size">
+        <p>{{ selectionLabel() }}</p>
+        <div class="pad">
+          <button type="button" class="up" (click)="nudge(0, -1)" [disabled]="!selected()">Up</button>
+          <button type="button" class="left" (click)="nudge(-1, 0)" [disabled]="!selected()">Left</button>
+          <button type="button" class="right" (click)="nudge(1, 0)" [disabled]="!selected()">Right</button>
+          <button type="button" class="down" (click)="nudge(0, 1)" [disabled]="!selected()">Down</button>
+          <button type="button" class="bigger" (click)="resize(true)" [disabled]="!selected()">Bigger</button>
+          <button type="button" class="smaller" (click)="resize(false)" [disabled]="!selected()">Smaller</button>
+        </div>
+      </div>
+      <svg #canvas [attr.viewBox]="'0 0 ' + width + ' ' + height" role="img" aria-label="SVG canvas" (pointermove)="dragMove($event)" (pointerup)="dragEnd($event)" (pointercancel)="dragEnd($event)">
+        <rect class="paper" width="100%" height="100%" fill="#120f0c" (pointerdown)="clearSelection($event)" />
+        @for (shape of shapes(); track shape.id) {
+          @switch (shape.kind) {
+            @case ('rect') {
+              <rect [attr.x]="shape.x" [attr.y]="shape.y" [attr.width]="abs(shape.width)" [attr.height]="abs(shape.height)" [attr.fill]="shape.fill" [attr.stroke]="shape.stroke" [attr.stroke-width]="shape.strokeWidth" [class.picked]="shape.id === selectedId()" (pointerdown)="beginDrag(shape.id, $event)" />
+            }
+            @case ('ellipse') {
+              <ellipse [attr.cx]="shape.x + shape.width / 2" [attr.cy]="shape.y + shape.height / 2" [attr.rx]="abs(shape.width) / 2" [attr.ry]="abs(shape.height) / 2" [attr.fill]="shape.fill" [attr.stroke]="shape.stroke" [attr.stroke-width]="shape.strokeWidth" [class.picked]="shape.id === selectedId()" (pointerdown)="beginDrag(shape.id, $event)" />
+            }
+            @case ('line') {
+              <g (pointerdown)="beginDrag(shape.id, $event)">
+                <line class="hit" [attr.x1]="shape.x" [attr.y1]="shape.y" [attr.x2]="shape.x + shape.width" [attr.y2]="shape.y + shape.height" />
+                <line [attr.x1]="shape.x" [attr.y1]="shape.y" [attr.x2]="shape.x + shape.width" [attr.y2]="shape.y + shape.height" [attr.stroke]="shape.stroke" [attr.stroke-width]="shape.strokeWidth" [class.picked]="shape.id === selectedId()" />
+              </g>
+            }
+            @case ('text') {
+              <text [attr.x]="shape.x" [attr.y]="shape.y" [attr.font-size]="shape.fontSize" [attr.fill]="shape.fill" [attr.stroke]="shape.stroke" [attr.stroke-width]="shape.strokeWidth" [class.picked]="shape.id === selectedId()" (pointerdown)="beginDrag(shape.id, $event)">{{ shape.text }}</text>
+            }
+          }
+        }
+        @if (selected(); as shape) {
+          <rect class="marquee" [attr.x]="frame(shape).x" [attr.y]="frame(shape).y" [attr.width]="frame(shape).width" [attr.height]="frame(shape).height" />
+        }
+      </svg>
+      <div class="downloads">
+        @if (svgHref(); as href) {
+          <a [href]="href" download="megatool.svg">Download SVG</a>
+        }
+        @if (pngHref(); as href) {
+          <a [href]="href" download="megatool.png">Download PNG</a>
+        }
+      </div>
+    </div>
+  </div>
+</section>

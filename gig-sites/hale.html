@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Hale and Birch</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #f3f0e8; color: #1b2a4a; font-family: Georgia, "Times New Roman", serif; }
+  header, main, .areas { width: min(1100px, calc(100% - 48px)); margin: 0 auto; }
+  header { height: 86px; display: flex; align-items: center; justify-content: space-between; }
+  .logo { font-weight: 700; letter-spacing: 0.08em; font-size: 18px; font-family: "Segoe UI", sans-serif; }
+  nav { display: flex; gap: 26px; font-family: "Segoe UI", sans-serif; }
+  nav a { color: #1b2a4a; text-decoration: none; font-size: 15px; }
+  .burger { display: none; width: 42px; height: 42px; border: 1px solid #1b2a4a; background: transparent; }
+  .burger span { display: block; height: 2px; margin: 5px 10px; background: #1b2a4a; }
+  .split { display: grid; grid-template-columns: 1.3fr 0.7fr; gap: 28px; align-items: end; }
+  h1 { font-size: 64px; font-weight: 500; line-height: 0.96; letter-spacing: -0.03em; }
+  .lede { margin-top: 16px; font-family: "Segoe UI", sans-serif; font-size: 17px; line-height: 1.45; max-width: 460px; }
+  .note { border-left: 3px solid #b08948; padding: 8px 0 8px 16px; font-family: "Segoe UI", sans-serif; color: #3d4d6e; }
+  .areas { margin-top: 28px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .area { background: #fff; border-radius: 14px; padding: 18px; min-height: 160px; }
+  .area span { font-family: "Segoe UI", sans-serif; color: #b08948; font-size: 12px; letter-spacing: 0.12em; }
+  .area h2 { font-size: 28px; font-weight: 500; margin: 10px 0; }
+  .area p { font-family: "Segoe UI", sans-serif; color: #44526e; font-size: 15px; }
+  @media (max-width: 900px) {
+    .split, .areas { grid-template-columns: 1fr 1fr; }
+    h1 { font-size: 48px; }
+    .note { grid-column: 1 / -1; }
+  }
+  @media (max-width: 700px) {
+    header, main, .areas { width: calc(100% - 28px); }
+    nav { display: none; }
+    .burger { display: block; }
+    header { position: relative; }
+    body.menu nav { display: flex; flex-direction: column; position: absolute; top: 74px; left: 0; right: 0; background: #fff; padding: 14px; border: 1px solid #e4dccb; z-index: 2; }
+    .split, .areas { grid-template-columns: 1fr; }
+    h1 { font-size: 40px; }
+    .area { min-height: 0; }
+  }
+</style>
+</head>
+<body>
+  <header>
+    <div class="logo">HALE &amp; BIRCH</div>
+    <button class="burger" aria-label="Menu"><span></span><span></span><span></span></button>
+    <nav>
+      <a href="#areas">Practice</a>
+      <a href="#people">People</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </header>
+  <main class="split">
+    <div>
+      <h1>Counsel for careful companies.</h1>
+      <p class="lede">Disputes, contracts, and advice for teams that would rather be precise than loud.</p>
+    </div>
+    <p class="note">A small firm. Partners stay on the matter from the first call to the last draft.</p>
+  </main>
+  <section class="areas" id="areas">
+    <article class="area"><span>01</span><h2>Disputes</h2><p>Commercial claims, handled without theatre.</p></article>
+    <article class="area"><span>02</span><h2>Contracts</h2><p>Agreements written so both sides can follow them.</p></article>
+    <article class="area"><span>03</span><h2>Advisory</h2><p>A second read before a decision gets expensive.</p></article>
+  </section>
+  <script>if (location.search.includes("menu=1")) document.body.classList.add("menu");</script>
+</body>
+</html>

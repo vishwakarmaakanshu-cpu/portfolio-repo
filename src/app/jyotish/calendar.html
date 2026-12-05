@@ -1,0 +1,73 @@
+<section class="calendar">
+  <header class="intro">
+    <div class="top">
+      <p class="kicker">{{ say('calendarKicker') }}</p>
+      <div class="lang" role="group" [attr.aria-label]="say('language')">
+        <button type="button" [class.on]="language() === 'en'" (click)="setLanguage('en')">English</button>
+        <button type="button" [class.on]="language() === 'hi'" (click)="setLanguage('hi')">हिंदी</button>
+      </div>
+    </div>
+    <h1>{{ title() }}</h1>
+    <p class="lead">{{ say('calendarLead') }}</p>
+  </header>
+
+  <div class="toolbar">
+    <button type="button" (click)="shift(-1)">{{ say('previous') }}</button>
+    <button type="button" (click)="today()">{{ say('today') }}</button>
+    <button type="button" (click)="shift(1)">{{ say('next') }}</button>
+    <label>
+      {{ say('place') }}
+      <select [value]="city()" (change)="onCity($event)">
+        @for (place of places; track place.name) {
+          <option [value]="place.name">{{ place.name }}</option>
+        }
+      </select>
+    </label>
+  </div>
+
+  <div class="week" aria-hidden="true">
+    @for (name of weekdays; track name) {
+      <span>{{ term(name) }}</span>
+    }
+  </div>
+  <div class="grid" role="grid" aria-label="Hindu calendar">
+    @for (day of days(); track key(day)) {
+      <button
+        type="button"
+        class="cell"
+        [class.out]="!day.inMonth"
+        [class.today]="isToday(day)"
+        [class.selected]="key(day) === selectedKey()"
+        (click)="pick(day)"
+      >
+        <strong>{{ day.day }}</strong>
+        <span>{{ term(day.tithiShort) }}</span>
+        @if (day.festivals.length) {
+          <em>{{ term(day.festivals[0]) }}</em>
+        }
+      </button>
+    }
+  </div>
+
+  @if (selected(); as day) {
+    <article class="detail">
+      <h2>{{ term(day.vaar) }}, {{ day.day }} {{ title() }}</h2>
+      <dl>
+        <div><dt>{{ say('month') }}</dt><dd>{{ termMonth(day.hinduMonth) }}</dd></div>
+        <div><dt>{{ say('paksha') }}</dt><dd>{{ term(day.paksha) }} {{ term(day.tithi) }}</dd></div>
+        <div><dt>{{ say('nakshatra') }}</dt><dd>{{ term(day.nakshatra) }}, {{ say('pada') }} {{ day.pada }}</dd></div>
+        <div><dt>{{ say('yoga') }}</dt><dd>{{ term(day.yoga) }}</dd></div>
+        <div><dt>{{ say('karana') }}</dt><dd>{{ term(day.karana) }}</dd></div>
+        <div><dt>{{ say('sunrise') }}</dt><dd>{{ day.sunrise }}</dd></div>
+        <div><dt>{{ say('sunset') }}</dt><dd>{{ day.sunset }}</dd></div>
+        <div><dt>{{ say('moon') }}</dt><dd>{{ term(day.moonRashi) }}</dd></div>
+        <div><dt>{{ say('sun') }}</dt><dd>{{ term(day.sunRashi) }}</dd></div>
+        <div><dt>{{ say('vikram') }}</dt><dd>{{ day.vikram }}</dd></div>
+        <div><dt>{{ say('shaka') }}</dt><dd>{{ day.shaka }}</dd></div>
+      </dl>
+      @if (day.festivals.length) {
+        <p class="festivals">{{ festivals(day) }}</p>
+      }
+    </article>
+  }
+</section>

@@ -1,12 +1,12 @@
 <section class="hero wrap">
   <div class="hero-copy">
     <p class="status"><i></i> Open to opportunities anywhere · Immediate joiner</p>
-    <p class="eyebrow">Software Engineer</p>
+    <p class="eyebrow">Software Engineer | Full Stack Developer | UI/UX Enthusiast</p>
     <h1>Akanshu Vishwakarma</h1>
     <p class="lead">
-      UI developer with 8 years of experience building responsive web applications.
-      I work in Angular, React, TypeScript, and REST APIs, with reusable components and Agile delivery.
+      I build powerful digital experiences by combining creative UI/UX design with modern frontend and backend technologies. With 8 years of experience, I specialize in Angular, React, TypeScript, Node.js, PHP, and REST API integration. From crafting intuitive interfaces to developing scalable web applications, I turn complex ideas into seamless, high-performing digital solutions.
     </p>
+    <p class="hero-tagline">Design. Develop. Integrate. Deliver.</p>
     <div class="actions">
       <a class="btn primary" routerLink="/resume">View resume</a>
       <a class="btn ghost" routerLink="/projects">View projects</a>
@@ -14,17 +14,16 @@
   </div>
 
   <figure class="portrait-card">
-    <img
+    <video
       class="portrait"
-      [class.ready]="showPhoto"
-      src="profile.png"
-      alt="Akanshu Vishwakarma"
-      (load)="showPhoto = true"
-      (error)="showPhoto = false"
-    />
-    <div class="portrait-fallback" [hidden]="showPhoto" aria-hidden="true">
-      <strong>AV</strong>
-    </div>
-    <figcaption>Software Engineer · UI/UX</figcaption>
+      src="videos/motion-reel.mp4"
+      autoplay
+      muted
+      [muted]="true"
+      playsinline
+      loop
+      preload="auto"
+      aria-label="Motion reel of Akanshu Vishwakarma"
+    ></video>
   </figure>
 </section>

@@ -1,0 +1,47 @@
+:host { display: block; padding: 108px 0 80px; }
+
+.logo { display: grid; gap: 22px; width: min(1100px, calc(100% - 40px)); margin-inline: auto; }
+.layout { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 18px; align-items: start; }
+
+.kicker {
+  margin: 0 0 10px;
+  color: var(--gold-soft);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+h1 { margin: 0; font-family: "Space Grotesk", sans-serif; font-size: 38px; line-height: 0.96; letter-spacing: -0.04em; }
+.lead { margin: 8px 0 0; color: var(--muted); line-height: 1.55; }
+
+.panel, fieldset { display: flex; flex-wrap: wrap; gap: 8px; }
+.panel { display: grid; align-content: start; gap: 14px; padding: 16px; border: 1px solid var(--card-line); border-radius: 16px; background: var(--card); }
+fieldset { margin: 0; padding: 0; border: 0; }
+legend { width: 100%; margin-bottom: 6px; color: var(--muted); font-size: 0.82rem; font-weight: 700; }
+
+label { display: grid; gap: 6px; color: var(--muted); font-size: 0.86rem; font-weight: 700; }
+input, button { min-height: 42px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--ink); }
+input { padding: 0 12px; }
+button { padding: 0 12px; cursor: pointer; }
+button.active { border-color: var(--gold); color: var(--gold-soft); }
+button i { display: inline-block; width: 12px; height: 12px; margin-right: 8px; border-radius: 99px; }
+
+.stage svg { width: 100%; height: auto; border: 1px solid var(--card-line); border-radius: 16px; }
+.name { font-family: "Space Grotesk", sans-serif; font-size: 54px; font-weight: 700; }
+.tag { font-family: "DM Sans", sans-serif; font-size: 22px; }
+.letter { font-family: "Space Grotesk", sans-serif; font-size: 64px; font-weight: 700; }
+
+.downloads { display: flex; gap: 8px; margin-top: 12px; }
+.downloads a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 42px;
+  padding: 0 14px;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #ffc56a, var(--gold));
+  color: #1c1308;
+  font-weight: 700;
+}
+
+@media (max-width: 860px) { .layout { grid-template-columns: 1fr; } }

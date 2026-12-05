@@ -1,0 +1,126 @@
+<section class="match">
+  @if (!embedded()) {
+  <header class="intro">
+    <div class="top">
+      <p class="kicker">{{ say('matchKicker') }}</p>
+      <div class="lang" role="group" [attr.aria-label]="say('language')">
+        <button type="button" [class.on]="language() === 'en'" (click)="setLanguage('en')">English</button>
+        <button type="button" [class.on]="language() === 'hi'" (click)="setLanguage('hi')">हिंदी</button>
+      </div>
+    </div>
+    <h1>{{ say('matchTitle') }}</h1>
+    <p class="lead">{{ say('matchLead') }}</p>
+  </header>
+  }
+
+  <div class="sides">
+    <form class="panel" (submit)="$event.preventDefault()">
+      <h2>{{ say('male') }}</h2>
+      <label>
+        {{ say('name') }}
+        <input [value]="male.name()" (input)="onName(male, $event)" autocomplete="off" />
+      </label>
+      <label>
+        {{ say('birthDate') }}
+        <input type="date" [value]="male.date()" (input)="onDate(male, $event)" required />
+      </label>
+      <label>
+        {{ say('birthTime') }}
+        <input type="time" [value]="male.time()" (input)="onTime(male, $event)" required />
+      </label>
+      <label>
+        {{ say('place') }}
+        <select [value]="male.city()" (change)="onCity(male, $event)">
+          @for (place of places; track place.name) {
+            <option [value]="place.name">{{ place.name }}</option>
+          }
+          <option value="Custom">{{ say('custom') }}</option>
+        </select>
+      </label>
+      <div class="pair">
+        <label>
+          {{ say('latitude') }}
+          <input type="number" step="0.0001" [value]="male.latitude()" (input)="onLatitude(male, $event)" />
+        </label>
+        <label>
+          {{ say('longitude') }}
+          <input type="number" step="0.0001" [value]="male.longitude()" (input)="onLongitude(male, $event)" />
+        </label>
+      </div>
+      <label>
+        {{ say('timezone') }}
+        <input type="number" step="0.5" [value]="male.tz()" (input)="onTz(male, $event)" />
+      </label>
+      @if (maleChart().error) {
+        <p class="message" role="alert">{{ say(maleChart().error) }}</p>
+      }
+      @if (maleMoon(); as moon) {
+        <p class="moon">{{ say('moonRashi') }}: {{ term(moon.rashi) }} · {{ term(moon.nakshatra) }} {{ say('pada') }} {{ moon.pada }}</p>
+      }
+    </form>
+
+    <form class="panel" (submit)="$event.preventDefault()">
+      <h2>{{ say('female') }}</h2>
+      <label>
+        {{ say('name') }}
+        <input [value]="female.name()" (input)="onName(female, $event)" autocomplete="off" />
+      </label>
+      <label>
+        {{ say('birthDate') }}
+        <input type="date" [value]="female.date()" (input)="onDate(female, $event)" required />
+      </label>
+      <label>
+        {{ say('birthTime') }}
+        <input type="time" [value]="female.time()" (input)="onTime(female, $event)" required />
+      </label>
+      <label>
+        {{ say('place') }}
+        <select [value]="female.city()" (change)="onCity(female, $event)">
+          @for (place of places; track place.name) {
+            <option [value]="place.name">{{ place.name }}</option>
+          }
+          <option value="Custom">{{ say('custom') }}</option>
+        </select>
+      </label>
+      <div class="pair">
+        <label>
+          {{ say('latitude') }}
+          <input type="number" step="0.0001" [value]="female.latitude()" (input)="onLatitude(female, $event)" />
+        </label>
+        <label>
+          {{ say('longitude') }}
+          <input type="number" step="0.0001" [value]="female.longitude()" (input)="onLongitude(female, $event)" />
+        </label>
+      </div>
+      <label>
+        {{ say('timezone') }}
+        <input type="number" step="0.5" [value]="female.tz()" (input)="onTz(female, $event)" />
+      </label>
+      @if (femaleChart().error) {
+        <p class="message" role="alert">{{ say(femaleChart().error) }}</p>
+      }
+      @if (femaleMoon(); as moon) {
+        <p class="moon">{{ say('moonRashi') }}: {{ term(moon.rashi) }} · {{ term(moon.nakshatra) }} {{ say('pada') }} {{ moon.pada }}</p>
+      }
+    </form>
+  </div>
+
+  @if (report(); as report) {
+    <section class="score">
+      <p class="total">{{ say('total') }} <strong>{{ points(report.total) }}</strong> / 36</p>
+      <p class="band">{{ say('result') }}: {{ say(report.band) }}</p>
+      <ul>
+        @for (row of report.rows; track row.id) {
+          <li><span>{{ say(row.id) }}</span><strong>{{ points(row.points) }} / {{ row.max }}</strong></li>
+        }
+      </ul>
+      @if (report.nadiDosha) {
+        <p class="dosha">{{ say('nadiDosha') }}</p>
+      }
+      @if (report.bhakootDosha) {
+        <p class="dosha">{{ say('bhakootDosha') }}</p>
+      }
+      <p class="hint">{{ say('disclaimer') }}</p>
+    </section>
+  }
+</section>

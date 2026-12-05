@@ -24,11 +24,11 @@ h1, h2, h3 { font-family: "Space Grotesk", sans-serif; letter-spacing: -0.04em; 
 h1 {
   margin: 0 0 16px;
   max-width: 16ch;
-  font-size: clamp(2.6rem, 6vw, 4.6rem);
+  font-size: 38px;
   line-height: 0.96;
 }
 
-h2 { margin: 0; font-size: clamp(2rem, 4vw, 3rem); line-height: 1.05; }
+h2 { margin: 0; font-size: 38px; line-height: 1.05; }
 
 h3 { margin: 0 0 14px; font-size: 1.35rem; }
 
@@ -332,6 +332,33 @@ h3 { margin: 0 0 14px; font-size: 1.35rem; }
 
 .hosting .kicker { margin-bottom: 6px; }
 .hosting p:last-child { margin: 0; }
+
+#offer-samples { scroll-margin-top: 120px; }
+
+.cat-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
+
+.cat-chips button {
+  padding: 8px 12px;
+  border: 1px solid var(--card-line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.cat-chips button.on,
+.cat-chips button:hover { border-color: var(--gold); color: var(--gold-soft); }
+
+.cat-heading { margin: 22px 0 0; font-size: 1.35rem; }
+
+.cat-empty {
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-size: 1.05rem;
+  line-height: 1.6;
+}
 
 .jumps { display: flex; flex-wrap: wrap; gap: 8px; }
 

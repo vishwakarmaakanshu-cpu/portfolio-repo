@@ -1,0 +1,64 @@
+<section class="logo">
+  <header class="intro">
+    <p class="kicker">Logo maker</p>
+    <h1>A mark and a name.</h1>
+    <p class="lead">Pick a shape and a color pair. The preview updates here, then download SVG or PNG.</p>
+  </header>
+
+  <div class="layout">
+    <form class="panel" (submit)="$event.preventDefault()">
+      <label>
+        Brand name
+        <input [value]="brand()" (input)="onBrand($event)" />
+      </label>
+      <label>
+        Tagline
+        <input [value]="tagline()" (input)="onTagline($event)" />
+      </label>
+      <fieldset>
+        <legend>Mark</legend>
+        <button type="button" [class.active]="mark() === 'circle'" (click)="chooseMark('circle')">Circle</button>
+        <button type="button" [class.active]="mark() === 'diamond'" (click)="chooseMark('diamond')">Diamond</button>
+        <button type="button" [class.active]="mark() === 'monogram'" (click)="chooseMark('monogram')">Monogram</button>
+      </fieldset>
+      <fieldset>
+        <legend>Colors</legend>
+        @for (item of pairs; track item.name) {
+          <button type="button" [class.active]="pairName() === item.name" (click)="choosePair(item.name)">
+            <i [style.background]="item.mark"></i>{{ item.name }}
+          </button>
+        }
+      </fieldset>
+    </form>
+
+    <div class="stage">
+      <svg [attr.viewBox]="'0 0 ' + width + ' ' + height" role="img" [attr.aria-label]="brand() + ' logo'">
+        <rect width="100%" height="100%" [attr.fill]="pair().bg" />
+        @switch (mark()) {
+          @case ('circle') {
+            <circle cx="120" cy="180" r="72" [attr.fill]="pair().mark" />
+          }
+          @case ('diamond') {
+            <polygon points="120,96 196,180 120,264 44,180" [attr.fill]="pair().mark" />
+          }
+          @case ('monogram') {
+            <circle cx="120" cy="180" r="72" [attr.fill]="pair().mark" />
+            <text class="letter" x="120" y="198" text-anchor="middle" [attr.fill]="pair().ink">{{ initial() }}</text>
+          }
+        }
+        <text class="name" x="250" [attr.y]="tagline() ? 168 : 190" [attr.fill]="pair().ink">{{ brand() || 'Brand' }}</text>
+        @if (tagline()) {
+          <text class="tag" x="250" y="214" [attr.fill]="pair().mark">{{ tagline() }}</text>
+        }
+      </svg>
+      <div class="downloads">
+        @if (svgHref(); as href) {
+          <a [href]="href" download="logo.svg">Download SVG</a>
+        }
+        @if (pngHref(); as href) {
+          <a [href]="href" download="logo.png">Download PNG</a>
+        }
+      </div>
+    </div>
+  </div>
+</section>

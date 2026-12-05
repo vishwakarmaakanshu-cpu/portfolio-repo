@@ -37,6 +37,21 @@ export class App implements AfterViewInit, OnDestroy {
   showPhoto = false;
   activeSection = 'home';
   offersOpen = false;
+  toolOpen = false;
+  kundliOpen = false;
+  calendarOpen = false;
+  svgOpen = false;
+  logoOpen = false;
+  studioOpen = false;
+  mobileOpen = false;
+  private studioCloseTimer = 0;
+  private studioHovering = false;
+  private studioSuppress = false;
+  private mobileCloseTimer = 0;
+  private mobileHovering = false;
+  private routedPath = '';
+  private offerCat = '';
+  private convertSection = '';
 
   readonly monitoringShots = monitoringGallery;
   monitoringIndex = 0;
@@ -52,24 +67,6 @@ export class App implements AfterViewInit, OnDestroy {
   private faqTimer = 0;
   private faqSpeakTimer = 0;
   private faqVoices: SpeechSynthesisVoice[] = [];
-  readonly matrixDrops = Array.from({ length: 26 }, (_, index) => {
-    const alphabet = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ<>{}[]';
-    const glyphs = Array.from({ length: 52 }, () => ({
-      char: alphabet[Math.floor(Math.random() * alphabet.length)],
-      size: `${(0.58 + Math.random() * 1.15).toFixed(2)}em`
-    }));
-    return {
-      id: index,
-      speed: `${(14 + Math.random() * 32).toFixed(2)}s`,
-      delay: `${(-Math.random() * 22).toFixed(2)}s`,
-      blur: `${(Math.random() * Math.random() * 5.5).toFixed(2)}px`,
-      size: `${(16 + Math.random() * 14).toFixed(1)}px`,
-      opacity: (0.55 + Math.random() * 0.45).toFixed(2),
-      color: Math.random() > 0.7 ? '#ffd48a' : '#e8a33a',
-      left: `${((index + 0.5) / 26) * 100}%`,
-      glyphs: [...glyphs, ...glyphs]
-    };
-  });
   readonly faqs = [
     {
       q: 'Who is Akanshu Vishwakarma?',
@@ -102,7 +99,7 @@ export class App implements AfterViewInit, OnDestroy {
   github = 'https://github.com/vishwakarmaakanshu-cpu';
 
   constructor() {
-    this.isMobile = typeof window !== 'undefined' && window.innerWidth <= 900;
+    this.isMobile = typeof window !== 'undefined' && window.innerWidth <= 1180;
     if (typeof window !== 'undefined') {
       this.dayMode = localStorage.getItem('theme') === 'day';
       document.documentElement.dataset['theme'] = this.dayMode ? 'day' : 'dark';
@@ -130,6 +127,8 @@ export class App implements AfterViewInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.routeSub?.unsubscribe();
+    window.clearTimeout(this.studioCloseTimer);
+    window.clearTimeout(this.mobileCloseTimer);
     document.body.style.overflow = '';
     this.stopFaqPlayback();
   }
@@ -142,7 +141,11 @@ export class App implements AfterViewInit, OnDestroy {
 
   @HostListener('window:resize')
   onResize(): void {
-    this.isMobile = window.innerWidth <= 900;
+    const nextMobile = window.innerWidth <= 1180;
+    if (nextMobile !== this.isMobile) {
+      this.closeStudio();
+    }
+    this.isMobile = nextMobile;
 
     if (!this.isMobile && this.menuOpen) {
       this.closeMenu();
@@ -151,7 +154,27 @@ export class App implements AfterViewInit, OnDestroy {
 
   @HostListener('document:keydown.escape')
   onEscape(): void {
+    const studioWasOpen = this.studioOpen;
+    if (studioWasOpen) {
+      this.studioSuppress = true;
+    }
     this.closeMenu();
+    if (studioWasOpen) {
+      const toggle = this.host.nativeElement.querySelector('.studio-toggle') as HTMLButtonElement | null;
+      toggle?.focus();
+    }
+  }
+
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(event: MouseEvent): void {
+    if (!this.studioOpen || !(event.target instanceof Node)) {
+      return;
+    }
+    const studio = this.host.nativeElement.querySelector('.studio');
+    if (studio && studio.contains(event.target)) {
+      return;
+    }
+    this.closeStudio();
   }
 
   toggleTheme(): void {
@@ -163,17 +186,198 @@ export class App implements AfterViewInit, OnDestroy {
   toggleMenu(): void {
     this.menuOpen = !this.menuOpen;
     document.body.style.overflow = this.menuOpen ? 'hidden' : '';
+    this.closeStudio();
   }
 
   closeMenu(): void {
     this.menuOpen = false;
     document.body.style.overflow = '';
+    this.closeStudio();
+  }
+
+  get studioActive(): boolean {
+    return this.offersOpen || this.toolOpen || this.kundliOpen || this.calendarOpen || this.svgOpen || this.logoOpen;
+  }
+
+  get filesOpen(): boolean {
+    return this.toolOpen && (this.convertSection === '' || this.convertSection === 'files');
+  }
+
+  get cvOpen(): boolean {
+    return this.toolOpen && this.convertSection === 'cv';
+  }
+
+  get calcOpen(): boolean {
+    return this.toolOpen && this.convertSection === 'calculator';
+  }
+
+  get currencyOpen(): boolean {
+    return this.toolOpen && this.convertSection === 'currency';
+  }
+
+  get pricingOpen(): boolean {
+    return this.offersOpen && !this.websiteOpen && !this.webappOpen && !this.iosOpen && !this.androidOpen;
+  }
+
+  get websiteOpen(): boolean {
+    return this.offersOpen && this.offerCat === 'website';
+  }
+
+  get webappOpen(): boolean {
+    return this.offersOpen && this.offerCat === 'webapp';
+  }
+
+  get iosOpen(): boolean {
+    return this.offersOpen && this.offerCat === 'ios';
+  }
+
+  get androidOpen(): boolean {
+    return this.offersOpen && this.offerCat === 'android';
+  }
+
+  get mobileCatOpen(): boolean {
+    return this.iosOpen || this.androidOpen;
+  }
+
+  onMobileEnter(): void {
+    if (this.isMobile) {
+      return;
+    }
+    this.mobileHovering = true;
+    this.openMobile();
+  }
+
+  onMobileLeave(): void {
+    this.mobileHovering = false;
+    if (this.isMobile) {
+      return;
+    }
+    this.scheduleCloseMobile();
+  }
+
+  onMobileFocusIn(): void {
+    if (this.isMobile) {
+      return;
+    }
+    this.openMobile();
+  }
+
+  onMobileFocusOut(event: FocusEvent): void {
+    if (this.isMobile || this.mobileHovering) {
+      return;
+    }
+    const next = event.relatedTarget;
+    const root = event.currentTarget;
+    if (next instanceof Node && root instanceof Node && root.contains(next)) {
+      return;
+    }
+    this.scheduleCloseMobile();
+  }
+
+  onMobileClick(): void {
+    if (!this.isMobile) {
+      this.openMobile();
+      return;
+    }
+    this.mobileOpen = !this.mobileOpen;
+  }
+
+  private openMobile(): void {
+    window.clearTimeout(this.mobileCloseTimer);
+    this.mobileOpen = true;
+  }
+
+  private closeMobile(): void {
+    window.clearTimeout(this.mobileCloseTimer);
+    this.mobileOpen = false;
+    this.mobileHovering = false;
+  }
+
+  private scheduleCloseMobile(): void {
+    window.clearTimeout(this.mobileCloseTimer);
+    this.mobileCloseTimer = window.setTimeout(() => {
+      if (this.mobileHovering) {
+        return;
+      }
+      this.mobileOpen = false;
+    }, 180);
+  }
+
+  onStudioEnter(): void {
+    if (this.isMobile) {
+      return;
+    }
+    this.studioHovering = true;
+    this.studioSuppress = false;
+    this.openStudio();
+  }
+
+  onStudioLeave(): void {
+    this.studioHovering = false;
+    if (this.isMobile) {
+      return;
+    }
+    this.scheduleCloseStudio();
+  }
+
+  onStudioFocusIn(): void {
+    if (this.isMobile || this.studioSuppress) {
+      return;
+    }
+    this.openStudio();
+  }
+
+  onStudioFocusOut(event: FocusEvent): void {
+    if (this.isMobile || this.studioHovering) {
+      return;
+    }
+    const next = event.relatedTarget;
+    const root = event.currentTarget;
+    if (next instanceof Node && root instanceof Node && root.contains(next)) {
+      return;
+    }
+    this.scheduleCloseStudio();
+  }
+
+  onStudioClick(): void {
+    if (this.isMobile) {
+      this.studioOpen = !this.studioOpen;
+      if (this.studioOpen) {
+        requestAnimationFrame(() => {
+          this.host.nativeElement.querySelector('.studio')?.scrollIntoView({ block: 'end', inline: 'nearest' });
+        });
+      }
+      return;
+    }
+    this.studioSuppress = false;
+    this.openStudio();
+  }
+
+  private openStudio(): void {
+    window.clearTimeout(this.studioCloseTimer);
+    this.studioOpen = true;
+  }
+
+  private closeStudio(): void {
+    window.clearTimeout(this.studioCloseTimer);
+    this.studioOpen = false;
+    this.closeMobile();
+  }
+
+  private scheduleCloseStudio(): void {
+    window.clearTimeout(this.studioCloseTimer);
+    this.studioCloseTimer = window.setTimeout(() => {
+      if (this.studioHovering) {
+        return;
+      }
+      this.studioOpen = false;
+    }, 180);
   }
 
   goTo(id: string, event: Event): void {
     event.preventDefault();
     this.closeMenu();
-    if (this.offersOpen) {
+    if (this.pageOpen) {
       void this.router.navigateByUrl('/').then(() => {
         window.setTimeout(() => this.scrollToSection(id));
       });
@@ -346,16 +550,77 @@ export class App implements AfterViewInit, OnDestroy {
     }
   }
 
+  get pageOpen(): boolean {
+    return this.offersOpen || this.toolOpen || this.kundliOpen || this.calendarOpen || this.svgOpen || this.logoOpen;
+  }
+
   private applyRoute(url: string): void {
-    const path = url.split('?')[0].split('#')[0];
-    this.offersOpen = path === '/offers' || path.endsWith('/offers');
+    const hashless = url.split('#')[0];
+    const queryIndex = hashless.indexOf('?');
+    const path = queryIndex === -1 ? hashless : hashless.slice(0, queryIndex);
+    const query = queryIndex === -1 ? '' : hashless.slice(queryIndex + 1);
+    const params = new URLSearchParams(query);
+    const pathChanged = path !== this.routedPath;
+    this.routedPath = path;
+    this.offerCat = params.get('cat') ?? '';
+    this.convertSection = params.get('section') ?? '';
+    const on = (route: string): boolean => path === route || path.endsWith(route);
+    this.offersOpen = on('/offers');
+    this.toolOpen = on('/convert');
+    this.kundliOpen = on('/kundli') || on('/match');
+    this.calendarOpen = on('/calendar');
+    this.svgOpen = on('/svg');
+    this.logoOpen = on('/logo');
     if (typeof document === 'undefined') {
       return;
     }
+    const scrollTop = (): void => {
+      if (pathChanged) {
+        window.scrollTo({ top: 0 });
+      }
+    };
     if (this.offersOpen) {
       this.activeSection = '';
       this.title.setTitle('Pricing — Akanshu Vishwakarma');
-      window.scrollTo({ top: 0 });
+      scrollTop();
+      return;
+    }
+    if (this.toolOpen) {
+      this.activeSection = '';
+      const sectionTitle =
+        this.convertSection === 'cv'
+          ? 'CV maker'
+          : this.convertSection === 'calculator'
+            ? 'Calculator'
+            : this.convertSection === 'currency'
+              ? 'Currency'
+              : 'File converter';
+      this.title.setTitle(`${sectionTitle} — Akanshu Vishwakarma`);
+      scrollTop();
+      return;
+    }
+    if (this.kundliOpen) {
+      this.activeSection = '';
+      this.title.setTitle(on('/match') ? 'Kundali matching — Akanshu Vishwakarma' : 'Kundali — Akanshu Vishwakarma');
+      scrollTop();
+      return;
+    }
+    if (this.calendarOpen) {
+      this.activeSection = '';
+      this.title.setTitle('Hindu calendar — Akanshu Vishwakarma');
+      scrollTop();
+      return;
+    }
+    if (this.svgOpen) {
+      this.activeSection = '';
+      this.title.setTitle('SVG maker — Akanshu Vishwakarma');
+      scrollTop();
+      return;
+    }
+    if (this.logoOpen) {
+      this.activeSection = '';
+      this.title.setTitle('Logo maker — Akanshu Vishwakarma');
+      scrollTop();
       return;
     }
     if (this.homeTitle) {
@@ -377,7 +642,7 @@ export class App implements AfterViewInit, OnDestroy {
   }
 
   private updateActiveSection(): void {
-    if (this.offersOpen) {
+    if (this.pageOpen) {
       this.activeSection = '';
       return;
     }

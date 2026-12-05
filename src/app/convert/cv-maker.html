@@ -1,0 +1,592 @@
+<div class="cv-maker" [class.picking]="step() === 'pick'">
+  @if (step() === 'pick') {
+    <div class="gallery">
+      <h2>Choose a design</h2>
+      <p>Each card uses the same sample CV, so the layouts are easy to compare. Your own fields open after you pick one.</p>
+      <div class="gallery-grid">
+        @for (item of themes; track item.id) {
+          <button type="button" class="gallery-card" (click)="useTheme(item.id)">
+            <span class="mini">
+              <ng-container [ngTemplateOutlet]="sheetTpl" [ngTemplateOutletContext]="{ view: sampleView(item.id) }" />
+            </span>
+            <strong>{{ item.name }}</strong>
+            <span>Use this design</span>
+          </button>
+        }
+      </div>
+    </div>
+  } @else {
+    <form class="cv-form" (submit)="$event.preventDefault()">
+      <div>
+        <h2>Your CV</h2>
+        <p>The sample text is gone. Fill your own details. Color, photo, format, and download stay here.</p>
+      </div>
+
+      <fieldset>
+        <legend>Look</legend>
+        <div class="choices">
+          <button type="button" (click)="showDesigns()">Change design</button>
+          @for (item of themes; track item.id) {
+            <button type="button" [class.active]="theme() === item.id" (click)="useTheme(item.id)">{{ item.name }}</button>
+          }
+        </div>
+        @if (!themeLocksColor(theme())) {
+          <div class="swatches" role="listbox" aria-label="CV color">
+            @for (item of palette; track item.id) {
+              <button
+                type="button"
+                [class.active]="color() === item.id"
+                [style.background]="item.accent"
+                [attr.aria-label]="item.name"
+                [attr.aria-selected]="color() === item.id"
+                (click)="pickColor(item.id)"
+              ></button>
+            }
+          </div>
+        }
+        @if (!themeLocksColor(theme())) {
+          <div class="choices" role="group" aria-label="Photo">
+            <button type="button" [class.active]="photoSide() === 'none'" (click)="pickPhotoSide('none')">No photo</button>
+            <button type="button" [class.active]="photoSide() === 'left'" (click)="pickPhotoSide('left')">Photo left</button>
+            <button type="button" [class.active]="photoSide() === 'right'" (click)="pickPhotoSide('right')">Photo right</button>
+          </div>
+        }
+        @if (themeHasPhoto(theme()) || (!themeLocksColor(theme()) && photoSide() !== 'none')) {
+          <label class="file">
+            {{ photo() ? 'Replace photo' : 'Add photo' }}
+            <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" (change)="onPhoto($event)" />
+          </label>
+          @if (photo()) {
+            <button class="text" type="button" (click)="removePhoto()">Remove photo</button>
+          } @else if (themeHasPhoto(theme()) && !photo()) {
+            <p class="hint">No photo yet. The design keeps a blank frame until you add one.</p>
+          }
+        }
+        <div class="choices" role="group" aria-label="Page format">
+          <button type="button" [class.active]="page() === 'a4'" (click)="pickPage('a4')">A4</button>
+          <button type="button" [class.active]="page() === 'letter'" (click)="pickPage('letter')">Letter</button>
+          <button type="button" [class.active]="density() === 'regular'" (click)="pickDensity('regular')">Comfortable</button>
+          <button type="button" [class.active]="density() === 'tight'" (click)="pickDensity('tight')">Tight</button>
+        </div>
+        <button class="go" type="button" (click)="savePdf()">Download PDF</button>
+      </fieldset>
+
+      <fieldset>
+        <legend>1 · Personal information</legend>
+        <label>Full name <input type="text" spellcheck="true" [value]="profile().name" (input)="onProfile('name', $event)" /></label>
+        <label>Professional title <input type="text" spellcheck="true" [value]="profile().role" (input)="onProfile('role', $event)" /></label>
+        <div class="split">
+          <label>Email <input type="email" [value]="profile().email" (input)="onProfile('email', $event)" /></label>
+          <label>Phone <input type="tel" [value]="profile().phone" (input)="onProfile('phone', $event)" /></label>
+        </div>
+        <div class="split">
+          <label>City <input type="text" spellcheck="true" [value]="profile().city" (input)="onProfile('city', $event)" /></label>
+          <label>Country <input type="text" spellcheck="true" [value]="profile().country" (input)="onProfile('country', $event)" /></label>
+        </div>
+        <label>LinkedIn <input type="text" [value]="profile().linkedin" (input)="onProfile('linkedin', $event)" placeholder="linkedin.com/in/…" /></label>
+        <div class="split">
+          <label>Portfolio <input type="text" [value]="profile().portfolio" (input)="onProfile('portfolio', $event)" /></label>
+          <label>GitHub <input type="text" [value]="profile().github" (input)="onProfile('github', $event)" /></label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>2 · Professional summary</legend>
+        <label>
+          Short introduction
+          <textarea rows="4" spellcheck="true" [value]="profile().summary" (input)="onProfile('summary', $event)"></textarea>
+        </label>
+        <label>
+          Career objective
+          <textarea rows="2" spellcheck="true" [value]="profile().objective" (input)="onProfile('objective', $event)"></textarea>
+        </label>
+        <div class="ideas">
+          <span>Writing ideas</span>
+          @for (line of summaryIdeas; track line) {
+            <button type="button" (click)="addSummary(line)">{{ line }}</button>
+          }
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>3 · Work experience</legend>
+        @for (job of jobs(); track job.id) {
+          <div class="block">
+            <div class="split">
+              <label>Job title <input type="text" spellcheck="true" [value]="job.role" (input)="onJob(job.id, 'role', $event)" /></label>
+              <label>Company <input type="text" spellcheck="true" [value]="job.company" (input)="onJob(job.id, 'company', $event)" /></label>
+            </div>
+            <div class="split">
+              <label>Employment type
+                <select [value]="job.employment" (change)="onJob(job.id, 'employment', $event)">
+                  @for (type of employmentTypes; track type) {
+                    <option [value]="type">{{ type }}</option>
+                  }
+                </select>
+              </label>
+              <label>Location <input type="text" spellcheck="true" [value]="job.location" (input)="onJob(job.id, 'location', $event)" /></label>
+            </div>
+            <label>Start — end <input type="text" spellcheck="true" [value]="job.dates" (input)="onJob(job.id, 'dates', $event)" placeholder="Feb 2022 — Present" /></label>
+            <label>Key responsibilities <textarea rows="3" spellcheck="true" [value]="job.detail" (input)="onJob(job.id, 'detail', $event)"></textarea></label>
+            <label>Achievements <textarea rows="2" spellcheck="true" [value]="job.achievements" (input)="onJob(job.id, 'achievements', $event)"></textarea></label>
+            <label>Technologies used <input type="text" spellcheck="true" [value]="job.technologies" (input)="onJob(job.id, 'technologies', $event)" /></label>
+            <button class="text" type="button" (click)="removeJob(job.id)">Remove role</button>
+          </div>
+        }
+        <button class="text" type="button" (click)="addJob()">Add a role</button>
+        <div class="ideas">
+          <span>Point ideas</span>
+          @for (line of bulletIdeas; track line) {
+            <button type="button" (click)="addBullet(line)">{{ line }}</button>
+          }
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>4 · Education</legend>
+        @for (school of schools(); track school.id) {
+          <div class="block">
+            <div class="split">
+              <label>Degree <input type="text" spellcheck="true" [value]="school.credential" (input)="onSchool(school.id, 'credential', $event)" /></label>
+              <label>Field of study <input type="text" spellcheck="true" [value]="school.field" (input)="onSchool(school.id, 'field', $event)" /></label>
+            </div>
+            <label>University / college <input type="text" spellcheck="true" [value]="school.school" (input)="onSchool(school.id, 'school', $event)" /></label>
+            <div class="split">
+              <label>Start — end <input type="text" spellcheck="true" [value]="school.dates" (input)="onSchool(school.id, 'dates', $event)" /></label>
+              <label>Grade / CGPA <input type="text" [value]="school.grade" (input)="onSchool(school.id, 'grade', $event)" /></label>
+            </div>
+            <button class="text" type="button" (click)="removeSchool(school.id)">Remove school</button>
+          </div>
+        }
+        <button class="text" type="button" (click)="addSchool()">Add a school</button>
+      </fieldset>
+
+      <fieldset>
+        <legend>5 · Skills</legend>
+        <label>Technical skills <input type="text" spellcheck="true" [value]="skillGroups().technical" (input)="onSkill('technical', $event)" placeholder="Separate with commas" /></label>
+        <label>Soft skills <input type="text" spellcheck="true" [value]="skillGroups().soft" (input)="onSkill('soft', $event)" /></label>
+        <label>Programming languages <input type="text" spellcheck="true" [value]="skillGroups().languages" (input)="onSkill('languages', $event)" /></label>
+        <label>Frameworks and libraries <input type="text" spellcheck="true" [value]="skillGroups().frameworks" (input)="onSkill('frameworks', $event)" /></label>
+        <label>Tools and technologies <input type="text" spellcheck="true" [value]="skillGroups().tools" (input)="onSkill('tools', $event)" /></label>
+        <div class="ideas">
+          <span>Skill sets</span>
+          @for (line of skillIdeas; track line) {
+            <button type="button" (click)="useSkills(line)">{{ line }}</button>
+          }
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>6 · Projects</legend>
+        @for (project of projects(); track project.id) {
+          <div class="block">
+            <label>Project name <input type="text" spellcheck="true" [value]="project.name" (input)="onProject(project.id, 'name', $event)" /></label>
+            <label>Description <textarea rows="2" spellcheck="true" [value]="project.detail" (input)="onProject(project.id, 'detail', $event)"></textarea></label>
+            <div class="split">
+              <label>Role <input type="text" spellcheck="true" [value]="project.role" (input)="onProject(project.id, 'role', $event)" /></label>
+              <label>Technologies <input type="text" spellcheck="true" [value]="project.technologies" (input)="onProject(project.id, 'technologies', $event)" /></label>
+            </div>
+            <div class="split">
+              <label>Live URL <input type="text" [value]="project.url" (input)="onProject(project.id, 'url', $event)" /></label>
+              <label>GitHub URL <input type="text" [value]="project.repo" (input)="onProject(project.id, 'repo', $event)" /></label>
+            </div>
+            <button class="text" type="button" (click)="removeProject(project.id)">Remove project</button>
+          </div>
+        }
+        <button class="text" type="button" (click)="addProject()">Add a project</button>
+      </fieldset>
+
+      <fieldset>
+        <legend>7 · Certifications</legend>
+        @for (item of certificates(); track item.id) {
+          <div class="block">
+            <label>Certificate name <input type="text" spellcheck="true" [value]="item.name" (input)="onCertificate(item.id, 'name', $event)" /></label>
+            <div class="split">
+              <label>Issuing organization <input type="text" spellcheck="true" [value]="item.issuer" (input)="onCertificate(item.id, 'issuer', $event)" /></label>
+              <label>Issue date <input type="text" [value]="item.date" (input)="onCertificate(item.id, 'date', $event)" /></label>
+            </div>
+            <div class="split">
+              <label>Credential ID <input type="text" [value]="item.credential" (input)="onCertificate(item.id, 'credential', $event)" /></label>
+              <label>Certificate URL <input type="text" [value]="item.url" (input)="onCertificate(item.id, 'url', $event)" /></label>
+            </div>
+            <button class="text" type="button" (click)="removeCertificate(item.id)">Remove certificate</button>
+          </div>
+        }
+        <button class="text" type="button" (click)="addCertificate()">Add a certificate</button>
+      </fieldset>
+
+      <fieldset>
+        <legend>More sections</legend>
+        <div class="ideas">
+          @for (extra of extras; track extra.id) {
+            <button type="button" [class.active]="showExtra(extra.id)" (click)="openExtra(extra.id)">{{ extra.name }}</button>
+          }
+        </div>
+        @if (showExtra('languages')) {
+          @for (item of languages(); track item.id) {
+            <div class="block split">
+              <label>Language <input type="text" spellcheck="true" [value]="item.name" (input)="onLanguage(item.id, 'name', $event)" /></label>
+              <label>Proficiency <input type="text" spellcheck="true" [value]="item.level" (input)="onLanguage(item.id, 'level', $event)" /></label>
+            </div>
+            <button class="text" type="button" (click)="removeLanguage(item.id)">Remove language</button>
+          }
+          <button class="text" type="button" (click)="addLanguage()">Add a language</button>
+        }
+        @if (showExtra('awards')) {
+          @for (item of awards(); track item.id) {
+            <div class="block">
+              <label>Award name <input type="text" spellcheck="true" [value]="item.name" (input)="onAward(item.id, 'name', $event)" /></label>
+              <div class="split">
+                <label>Organization <input type="text" spellcheck="true" [value]="item.organization" (input)="onAward(item.id, 'organization', $event)" /></label>
+                <label>Date <input type="text" [value]="item.date" (input)="onAward(item.id, 'date', $event)" /></label>
+              </div>
+              <button class="text" type="button" (click)="removeAward(item.id)">Remove award</button>
+            </div>
+          }
+          <button class="text" type="button" (click)="addAward()">Add an award</button>
+        }
+        @if (showExtra('achievements')) {
+          @for (item of achievements(); track item.id) {
+            <div class="block">
+              <label>Achievement <input type="text" spellcheck="true" [value]="item.title" (input)="onAchievement(item.id, 'title', $event)" /></label>
+              <label>Description <textarea rows="2" spellcheck="true" [value]="item.detail" (input)="onAchievement(item.id, 'detail', $event)"></textarea></label>
+              <button class="text" type="button" (click)="removeAchievement(item.id)">Remove achievement</button>
+            </div>
+          }
+          <button class="text" type="button" (click)="addAchievement()">Add an achievement</button>
+        }
+        @if (showExtra('internships')) {
+          @for (item of internships(); track item.id) {
+            <div class="block">
+              <div class="split">
+                <label>Company <input type="text" spellcheck="true" [value]="item.company" (input)="onInternship(item.id, 'company', $event)" /></label>
+                <label>Role <input type="text" spellcheck="true" [value]="item.role" (input)="onInternship(item.id, 'role', $event)" /></label>
+              </div>
+              <label>Duration <input type="text" [value]="item.dates" (input)="onInternship(item.id, 'dates', $event)" /></label>
+              <label>Responsibilities <textarea rows="2" spellcheck="true" [value]="item.detail" (input)="onInternship(item.id, 'detail', $event)"></textarea></label>
+              <button class="text" type="button" (click)="removeInternship(item.id)">Remove internship</button>
+            </div>
+          }
+          <button class="text" type="button" (click)="addInternship()">Add an internship</button>
+        }
+        @if (showExtra('volunteering')) {
+          @for (item of volunteering(); track item.id) {
+            <div class="block">
+              <div class="split">
+                <label>Organization <input type="text" spellcheck="true" [value]="item.organization" (input)="onVolunteer(item.id, 'organization', $event)" /></label>
+                <label>Role <input type="text" spellcheck="true" [value]="item.role" (input)="onVolunteer(item.id, 'role', $event)" /></label>
+              </div>
+              <label>Duration <input type="text" [value]="item.dates" (input)="onVolunteer(item.id, 'dates', $event)" /></label>
+              <button class="text" type="button" (click)="removeVolunteer(item.id)">Remove</button>
+            </div>
+          }
+          <button class="text" type="button" (click)="addVolunteer()">Add volunteer work</button>
+        }
+        @if (showExtra('publications')) {
+          @for (item of publications(); track item.id) {
+            <div class="block">
+              <label>Title <input type="text" spellcheck="true" [value]="item.title" (input)="onPublication(item.id, 'title', $event)" /></label>
+              <div class="split">
+                <label>Publisher <input type="text" spellcheck="true" [value]="item.publisher" (input)="onPublication(item.id, 'publisher', $event)" /></label>
+                <label>Date <input type="text" [value]="item.date" (input)="onPublication(item.id, 'date', $event)" /></label>
+              </div>
+              <label>URL <input type="text" [value]="item.url" (input)="onPublication(item.id, 'url', $event)" /></label>
+              <button class="text" type="button" (click)="removePublication(item.id)">Remove publication</button>
+            </div>
+          }
+          <button class="text" type="button" (click)="addPublication()">Add a publication</button>
+        }
+        @if (showExtra('courses')) {
+          @for (item of courses(); track item.id) {
+            <div class="block">
+              <label>Course name <input type="text" spellcheck="true" [value]="item.name" (input)="onCourse(item.id, 'name', $event)" /></label>
+              <div class="split">
+                <label>Platform <input type="text" spellcheck="true" [value]="item.platform" (input)="onCourse(item.id, 'platform', $event)" /></label>
+                <label>Completion date <input type="text" [value]="item.date" (input)="onCourse(item.id, 'date', $event)" /></label>
+              </div>
+              <button class="text" type="button" (click)="removeCourse(item.id)">Remove course</button>
+            </div>
+          }
+          <button class="text" type="button" (click)="addCourse()">Add a course</button>
+        }
+        @if (showExtra('memberships')) {
+          @for (item of memberships(); track item.id) {
+            <div class="block split">
+              <label>Organization <input type="text" spellcheck="true" [value]="item.organization" (input)="onMembership(item.id, 'organization', $event)" /></label>
+              <label>Membership type <input type="text" spellcheck="true" [value]="item.kind" (input)="onMembership(item.id, 'kind', $event)" /></label>
+            </div>
+            <button class="text" type="button" (click)="removeMembership(item.id)">Remove membership</button>
+          }
+          <button class="text" type="button" (click)="addMembership()">Add a membership</button>
+        }
+        @if (showExtra('interests')) {
+          <label>Interests and hobbies <input type="text" spellcheck="true" [value]="interests()" (input)="onInterests($event)" placeholder="Separate with commas" /></label>
+        }
+        @if (showExtra('references')) {
+          @for (item of references(); track item.id) {
+            <div class="block">
+              <label>Name <input type="text" spellcheck="true" [value]="item.name" (input)="onReference(item.id, 'name', $event)" /></label>
+              <div class="split">
+                <label>Role <input type="text" spellcheck="true" [value]="item.role" (input)="onReference(item.id, 'role', $event)" /></label>
+                <label>Phone or email <input type="text" [value]="item.contact" (input)="onReference(item.id, 'contact', $event)" /></label>
+              </div>
+              <button class="text" type="button" (click)="removeReference(item.id)">Remove reference</button>
+            </div>
+          }
+          <button class="text" type="button" (click)="addReference()">Add a reference</button>
+        }
+      </fieldset>
+
+      <div class="actions">
+        <button class="go" type="button" (click)="fixWriting()">Fix spelling</button>
+        <button class="go quiet" type="button" (click)="savePdf()">Download PDF</button>
+        <button class="text" type="button" (click)="clear()">{{ confirmClear() ? 'Clear the CV' : 'Clear' }}</button>
+      </div>
+      <p class="hint">Spelling uses a list on this device, plus the browser’s own underlines as you type. The CV is not sent anywhere.</p>
+      @if (note()) {
+        <p class="message ok" role="status">{{ note() }}</p>
+      }
+    </form>
+
+    <ng-container [ngTemplateOutlet]="sheetTpl" [ngTemplateOutletContext]="{ view: liveView() }" />
+  }
+</div>
+
+<ng-template #sheetTpl let-view="view">
+  <article
+    class="cv-sheet"
+    [class]="'cv-sheet theme-' + view.theme + ' photo-' + view.photoSide + (view.live ? ' cv-live' : '') + (view.page === 'letter' ? ' page-letter' : '') + (view.density === 'tight' ? ' cv-tight' : '')"
+    [style.--cv-accent]="view.accent"
+    [style.--cv-soft]="view.soft"
+    [style.--cv-mark]="view.mark"
+    [attr.aria-label]="view.live ? 'CV preview' : null"
+  >
+    <header class="cv-banner">
+      <div class="cv-person" [class.photo-right]="view.photoSide === 'right'">
+        @if (view.photoSide === 'left') {
+          <ng-container [ngTemplateOutlet]="photoTpl" [ngTemplateOutletContext]="{ view: view }" />
+        }
+        <div>
+          <h3 [class.muted]="view.placeholder && !view.profile.name">{{ view.profile.name || 'Your name' }}</h3>
+          <p class="cv-role" [class.muted]="view.placeholder && !view.profile.role">{{ view.profile.role || 'Role' }}</p>
+          @if (contactLine(view.profile)) {
+            <p class="cv-contact">{{ contactLine(view.profile) }}</p>
+          }
+        </div>
+        @if (view.photoSide === 'right') {
+          <ng-container [ngTemplateOutlet]="photoTpl" [ngTemplateOutletContext]="{ view: view }" />
+        }
+      </div>
+    </header>
+    <div class="cv-layout">
+      <aside class="cv-side">
+        <div class="side-person" [class.photo-right]="view.photoSide === 'right'">
+          @if (view.photoSide !== 'none') {
+            <ng-container [ngTemplateOutlet]="photoTpl" [ngTemplateOutletContext]="{ view: view }" />
+          }
+          <div>
+            <h3 class="side-name" [class.muted]="view.placeholder && !view.profile.name">{{ view.profile.name || 'Your name' }}</h3>
+            <p class="side-role" [class.muted]="view.placeholder && !view.profile.role">{{ view.profile.role || 'Role' }}</p>
+          </div>
+        </div>
+        @if (view.profile.summary.trim()) {
+          <section class="side-about">
+            <h4>About</h4>
+            <p>{{ view.profile.summary }}</p>
+          </section>
+        }
+        @if (contactParts(view.profile).length) {
+          <section class="side-contact">
+            <h4>Contact</h4>
+            <ul class="contact-list">
+              @for (part of contactParts(view.profile); track part.label) {
+                <li [attr.data-kind]="part.label"><span class="kind">{{ part.label }}</span><span class="value">{{ part.value }}</span></li>
+              }
+            </ul>
+          </section>
+        }
+        @if (view.schools.length) {
+          <section class="side-edu">
+            <h4>Education</h4>
+            @for (school of view.schools; track school.id) {
+              <div class="cv-job">
+                <header>
+                  <strong>{{ school.credential || school.school }}</strong>
+                  @if (school.dates) { <span class="when">{{ school.dates }}</span> }
+                </header>
+                @if (school.credential && school.school) { <p class="where">{{ school.school }}</p> }
+                @if (school.field) { <p class="where">{{ school.field }}</p> }
+              </div>
+            }
+          </section>
+        }
+        @if (view.skills.length) {
+          <section class="side-skills">
+            <h4>Skills</h4>
+            <ul>
+              @for (skill of view.skills; track skill) {
+                <li>{{ skill }}</li>
+              }
+            </ul>
+          </section>
+        }
+        @if (view.skills.length) {
+          <section class="side-bars">
+            <h4>Skills</h4>
+            @for (skill of view.skills; track skill; let index = $index) {
+              <div class="bar-row">
+                <span>{{ skill }}</span>
+                <span class="track"><span class="fill" [style.width.%]="barWidth(index)"></span></span>
+              </div>
+            }
+          </section>
+        }
+        @if (view.languages.length) {
+          <section class="side-lang">
+            <h4>Languages</h4>
+            @for (item of view.languages; track item.id; let index = $index) {
+              <div class="bar-row">
+                <span>{{ item.name }}</span>
+                <span class="track"><span class="fill" [style.width.%]="barWidth(index + 2)"></span></span>
+              </div>
+            }
+          </section>
+        }
+        @if (view.references.length) {
+          <section class="side-refs">
+            <h4>References</h4>
+            @for (item of view.references; track item.id) {
+              <div class="cv-job">
+                <strong>{{ item.name }}</strong>
+                @if (item.role) { <p class="where">{{ item.role }}</p> }
+                @if (item.contact) { <p class="where">{{ item.contact }}</p> }
+              </div>
+            }
+          </section>
+        }
+        @for (block of blocks(view); track block.title) {
+          <section class="side-extra" [attr.data-block]="block.title">
+            <h4>{{ block.title }}</h4>
+            @for (item of block.items; track item.id) {
+              <div class="cv-job">
+                <header>
+                  <strong>{{ item.title }}</strong>
+                  @if (item.meta) { <span class="when">{{ item.meta }}</span> }
+                </header>
+                @if (item.sub) { <p class="where">{{ item.sub }}</p> }
+                @if (item.lines.length) {
+                  <ul>
+                    @for (line of item.lines; track line) { <li>{{ line }}</li> }
+                  </ul>
+                }
+              </div>
+            }
+          </section>
+        }
+      </aside>
+      <div class="cv-main">
+        @if (view.profile.summary.trim() || view.profile.objective.trim()) {
+          <section class="cv-summary">
+            <h4>Summary</h4>
+            @if (view.profile.summary.trim()) { <p>{{ view.profile.summary }}</p> }
+            @if (view.profile.objective.trim()) { <p>{{ view.profile.objective }}</p> }
+          </section>
+        }
+        @if (view.jobs.length) {
+          <section class="cv-experience">
+            <h4>Experience</h4>
+            @for (job of view.jobs; track job.id) {
+              <div class="cv-job">
+                <header>
+                  <strong>{{ job.role || job.company }}</strong>
+                  @if (job.dates) { <span class="when">{{ job.dates }}</span> }
+                </header>
+                @if (job.company && job.role) { <p class="where">{{ job.company }}</p> }
+                @if (job.employment || job.location) { <p class="where">{{ job.employment }}{{ job.employment && job.location ? ' · ' : '' }}{{ job.location }}</p> }
+                @if (lines(job.detail).length || lines(job.achievements).length) {
+                  <ul>
+                    @for (line of lines(job.detail); track line) { <li>{{ line }}</li> }
+                    @for (line of lines(job.achievements); track line) { <li>{{ line }}</li> }
+                  </ul>
+                }
+                @if (job.technologies.trim()) { <p class="where">{{ job.technologies }}</p> }
+              </div>
+            }
+          </section>
+        }
+        @if (view.schools.length) {
+          <section class="cv-education">
+            <h4>Education</h4>
+            @for (school of view.schools; track school.id) {
+              <div class="cv-job">
+                <header>
+                  <strong>{{ school.credential || school.school }}</strong>
+                  @if (school.dates) { <span class="when">{{ school.dates }}</span> }
+                </header>
+                @if (school.credential && school.school) { <p class="where">{{ school.school }}</p> }
+                @if (school.field || school.grade) { <p class="where">{{ school.field }}{{ school.field && school.grade ? ' · ' : '' }}{{ school.grade }}</p> }
+              </div>
+            }
+          </section>
+        }
+        @if (view.groups.length) {
+          <section class="cv-skills">
+            <h4>Skills</h4>
+            @for (group of view.groups; track group.label) {
+              <p><strong>{{ group.label }}.</strong> {{ group.items.join(', ') }}</p>
+            }
+            <ul class="skill-chips">
+              @for (skill of view.skills; track skill) { <li>{{ skill }}</li> }
+            </ul>
+          </section>
+          <section class="cv-bars">
+            <h4>Skills</h4>
+            @for (skill of view.skills; track skill; let index = $index) {
+              <div class="bar-row">
+                <span>{{ skill }}</span>
+                <span class="track"><span class="fill" [style.width.%]="barWidth(index)"></span></span>
+              </div>
+            }
+          </section>
+        }
+        @if (contactParts(view.profile).length) {
+          <section class="main-contact">
+            <h4>Contact</h4>
+            <ul class="contact-list">
+              @for (part of contactParts(view.profile); track part.label) {
+                <li [attr.data-kind]="part.label"><span class="kind">{{ part.label }}</span><span class="value">{{ part.value }}</span></li>
+              }
+            </ul>
+          </section>
+        }
+        @for (block of blocks(view); track block.title) {
+          <section class="cv-extra" [attr.data-block]="block.title">
+            <h4>{{ block.title }}</h4>
+            @for (item of block.items; track item.id) {
+              <div class="cv-job">
+                <header>
+                  <strong>{{ item.title }}</strong>
+                  @if (item.meta) { <span>{{ item.meta }}</span> }
+                </header>
+                @if (item.sub) { <p class="where">{{ item.sub }}</p> }
+                @if (item.lines.length) {
+                  <ul>
+                    @for (line of item.lines; track line) { <li>{{ line }}</li> }
+                  </ul>
+                }
+              </div>
+            }
+          </section>
+        }
+      </div>
+    </div>
+  </article>
+</ng-template>
+
+<ng-template #photoTpl let-view="view">
+  @if (view.photo) {
+    <img class="cv-photo" [src]="view.photo" alt="" />
+  } @else if (view.placeholder) {
+    <span class="cv-photo empty">Photo</span>
+  }
+</ng-template>

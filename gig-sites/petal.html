@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Petal Post</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #fff7f4; color: #2a2422; font-family: "Segoe UI", Arial, sans-serif; }
+  header, main, .grid { width: min(1100px, calc(100% - 48px)); margin: 0 auto; }
+  header { height: 84px; display: flex; align-items: center; justify-content: space-between; }
+  .logo { font-weight: 750; letter-spacing: -0.03em; font-size: 22px; color: #2f6b4f; }
+  nav { display: flex; gap: 24px; align-items: center; }
+  nav a { color: #2a2422; text-decoration: none; }
+  .go { background: #2f6b4f; color: white; padding: 10px 14px; border-radius: 999px; }
+  .burger { display: none; width: 42px; height: 42px; border: 1px solid #2f6b4f; background: #fff; border-radius: 12px; }
+  .burger span { display: block; height: 2px; margin: 5px 10px; background: #2f6b4f; }
+  h1 { font-family: Georgia, serif; font-weight: 500; font-size: 68px; line-height: 0.95; letter-spacing: -0.03em; max-width: 640px; }
+  .lede { margin-top: 14px; max-width: 420px; color: #5c534f; font-size: 18px; }
+  .grid { margin-top: 28px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .item { background: white; border-radius: 18px; overflow: hidden; border: 1px solid #f0e2dc; }
+  .swatch { height: 120px; }
+  .rose { background: linear-gradient(160deg, #f3c1c4, #a84b55); }
+  .leaf { background: linear-gradient(160deg, #d7e7c8, #3e6b45); }
+  .cream { background: linear-gradient(160deg, #f7efe2, #c6a37a); }
+  .item div:last-child { padding: 14px 16px 16px; }
+  .item strong { display: block; font-size: 20px; }
+  .price { color: #2f6b4f; font-weight: 750; margin-top: 4px; }
+  @media (max-width: 900px) {
+    .grid { grid-template-columns: 1fr 1fr; }
+    h1 { font-size: 52px; }
+  }
+  @media (max-width: 700px) {
+    header, main, .grid { width: calc(100% - 28px); }
+    header { flex-wrap: wrap; height: auto; min-height: 68px; padding: 12px 0; }
+    nav { display: none; }
+    .burger { display: block; }
+    body.menu nav { display: flex; flex-basis: 100%; flex-direction: column; align-items: flex-start; position: static; background: white; border: 1px solid #f0e2dc; border-radius: 14px; padding: 14px; margin-top: 10px; }
+    h1, .lede { width: 330px; max-width: 100%; white-space: normal; }
+    h1 { font-size: 32px; line-height: 1.05; }
+    .grid { grid-template-columns: 1fr; }
+    .swatch { height: 84px; }
+  }
+</style>
+</head>
+<body>
+  <header>
+    <div class="logo">Petal Post</div>
+    <button class="burger" aria-label="Menu"><span></span><span></span><span></span></button>
+    <nav>
+      <a href="#week">This week</a>
+      <a href="#weddings">Weddings</a>
+      <a href="#visit">Visit</a>
+      <a class="go" href="#week">Order stems</a>
+    </nav>
+  </header>
+  <main>
+    <h1>Flowers for the week, not the warehouse.</h1>
+    <p class="lede">A small desk of seasonal bunches. Cut in the morning, wrapped before noon.</p>
+  </main>
+  <section class="grid" id="week">
+    <article class="item"><div class="swatch rose"></div><div><strong>Market bunch</strong><div class="price">₹ 890</div></div></article>
+    <article class="item"><div class="swatch leaf"></div><div><strong>Single stems</strong><div class="price">₹ 240</div></div></article>
+    <article class="item"><div class="swatch cream"></div><div><strong>Low bowl</strong><div class="price">₹ 1,450</div></div></article>
+  </section>
+  <script>if (location.search.includes("menu=1")) document.body.classList.add("menu");</script>
+</body>
+</html>

@@ -23,6 +23,21 @@
               {
                 "glob": "**/*",
                 "input": "public"
+              },
+              {
+                "glob": "pdf.worker.min.mjs",
+                "input": "node_modules/pdfjs-dist/build",
+                "output": "pdfjs"
+              },
+              {
+                "glob": "**/*",
+                "input": "node_modules/pdfjs-dist/cmaps",
+                "output": "pdfjs/cmaps"
+              },
+              {
+                "glob": "**/*",
+                "input": "node_modules/pdfjs-dist/standard_fonts",
+                "output": "pdfjs/standard_fonts"
               }
             ],
             "styles": [
@@ -39,8 +54,8 @@
       },
       {
         "type": "anyComponentStyle",
-        "maximumWarning": "20kB",
-        "maximumError": "30kB"
+        "maximumWarning": "80kB",
+        "maximumError": "120kB"
       }
     ],
     "outputHashing": "all"

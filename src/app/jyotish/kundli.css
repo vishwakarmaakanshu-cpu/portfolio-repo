@@ -1,0 +1,142 @@
+:host {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  padding: 108px 0 80px;
+  font-family: "DM Sans", "Nirmala UI", Mangal, sans-serif;
+}
+
+.kundli, .layout, .intro, .result, .panel, .pair, label, table {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.kundli, .layout { display: grid; gap: 28px; }
+.kundli { width: min(1100px, calc(100% - 32px)); margin-inline: auto; }
+
+.top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+
+.kicker {
+  margin: 0;
+  color: var(--gold-soft);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+h1, h2 { margin: 0; font-family: "Space Grotesk", "Nirmala UI", Mangal, sans-serif; letter-spacing: -0.03em; }
+h1 { font-size: 38px; line-height: 1.12; }
+h2 { font-size: 1.35rem; overflow-wrap: anywhere; }
+.lead, .hint, .facts span { color: var(--muted); line-height: 1.55; }
+.lead { max-width: 40rem; margin: 8px 0 0; }
+
+.lang { display: flex; min-width: 0; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
+.lang button {
+  min-height: 36px;
+  padding: 0 14px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.lang button.on { background: var(--gold); color: #1a1208; font-weight: 700; }
+
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 16px;
+}
+.tabs button {
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  cursor: pointer;
+  white-space: normal;
+}
+.tabs button.on { background: var(--gold); color: #1a1208; font-weight: 700; }
+
+.daily, .rashis, .rashi-card { min-width: 0; max-width: 100%; }
+.daily { display: grid; gap: 12px; }
+.sky { margin: 0; color: var(--gold-soft); font-weight: 700; overflow-wrap: anywhere; }
+.rashis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.rashi-card {
+  display: grid;
+  gap: 6px;
+  padding: 14px;
+  overflow: hidden;
+  border: 1px solid var(--card-line);
+  border-radius: 16px;
+  background: var(--card);
+  text-align: left;
+  cursor: pointer;
+}
+.rashi-card.on { border-color: var(--gold); box-shadow: inset 0 0 0 1px var(--gold); }
+.rashi-card h3 { margin: 0; font-size: 1.15rem; }
+.rashi-card p { margin: 0; color: var(--muted); line-height: 1.45; overflow-wrap: anywhere; }
+.rashi-card .focus { color: var(--ink); }
+.rashi-card .focus span { color: var(--gold-soft); font-weight: 700; }
+
+.layout { grid-template-columns: minmax(0, 320px) minmax(0, 1fr); align-items: start; }
+
+.panel, .facts p, table {
+  border: 1px solid var(--card-line);
+  border-radius: 16px;
+  background: var(--card);
+}
+
+.panel { display: grid; gap: 14px; padding: 18px; overflow: hidden; }
+.pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+
+label { display: grid; gap: 6px; color: var(--muted); font-size: 0.86rem; font-weight: 600; }
+
+input, select {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+input[type="date"],
+input[type="time"],
+input[type="date"]::-webkit-datetime-edit,
+input[type="time"]::-webkit-datetime-edit {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.message { margin: 0; color: #ffb4a8; overflow-wrap: anywhere; }
+
+.result { display: grid; gap: 16px; justify-items: center; }
+.facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; width: 100%; }
+.facts p { margin: 0; display: grid; gap: 4px; padding: 14px; overflow-wrap: anywhere; }
+.facts strong { font-size: 1.02rem; }
+
+.chart { display: block; width: min(100%, 440px); max-width: 100%; height: auto; }
+.chart rect, .chart line { fill: none; stroke: var(--gold); stroke-width: 1.4; }
+.chart text { fill: var(--ink); font-family: "DM Sans", "Nirmala UI", Mangal, sans-serif; }
+.chart .sign { fill: var(--gold-soft); font-size: 11px; font-weight: 700; }
+.chart .graha { fill: var(--ink); font-size: 10px; font-weight: 650; }
+
+.hint { margin: 0; font-size: 0.92rem; }
+
+table { width: 100%; border-collapse: collapse; }
+caption { caption-side: bottom; padding: 10px; color: var(--muted); text-align: left; }
+th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--card-line); }
+th { color: var(--gold-soft); font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase; }
+
+@media (max-width: 860px) {
+  :host { padding-top: 196px; }
+  .layout, .facts, .pair, .rashis { grid-template-columns: minmax(0, 1fr); }
+  .result { justify-items: stretch; }
+  table { display: block; overflow-x: auto; }
+}

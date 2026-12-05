@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>More website gig posters</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1280px; background: #000; }
+  .poster {
+    width: 1280px;
+    height: 769px;
+    padding: 16px 16px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    font-family: "Segoe UI", Arial, sans-serif;
+    overflow: hidden;
+  }
+  header { height: 58px; display: flex; align-items: center; justify-content: space-between; padding: 0 8px; }
+  .brand { display: flex; align-items: center; gap: 14px; }
+  .mark { width: 34px; height: 34px; border-radius: 9px; font-weight: 750; font-size: 16px; display: grid; place-items: center; letter-spacing: -0.04em; }
+  h1 { font-size: 34px; font-weight: 680; letter-spacing: -0.045em; line-height: 1; }
+  .meta { font-size: 14px; letter-spacing: 0.12em; text-transform: uppercase; }
+  .grid { flex: 1; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 12px; min-height: 0; }
+  .card { min-height: 0; display: flex; flex-direction: column; border-radius: 14px; overflow: hidden; }
+  .tag { height: 30px; flex: none; display: flex; align-items: center; gap: 8px; padding: 0 12px; font-size: 13px; font-weight: 650; }
+  .tag i { width: 7px; height: 7px; border-radius: 50%; display: block; }
+  .card img { width: 100%; height: 100%; min-height: 0; object-fit: cover; object-position: top center; display: block; }
+
+  #p2 { background: radial-gradient(820px 280px at 8% 0%, rgba(166, 92, 70, 0.18), transparent 62%), linear-gradient(180deg, #f7f1ea, #efe6dc); color: #241c16; }
+  #p2 .mark { background: #8d4b3a; color: #fff8f3; }
+  #p2 h1 span, #p2 .meta { color: #8d4b3a; }
+  #p2 .card { background: #fff; border: 1px solid rgba(141, 75, 58, 0.28); box-shadow: 0 14px 28px rgba(70, 40, 24, 0.12); }
+  #p2 .tag { background: #fff8f3; color: #3a2a22; }
+  #p2 .tag i { background: #8d4b3a; }
+
+  #p3 { background: radial-gradient(820px 280px at 90% 0%, rgba(120, 176, 214, 0.2), transparent 60%), linear-gradient(180deg, #102033, #0b1624); color: #f4f7fb; }
+  #p3 .mark { background: #8ec8ef; color: #0c1a2a; }
+  #p3 h1 span, #p3 .meta { color: #8ec8ef; }
+  #p3 .card { background: #0c1828; border: 1px solid rgba(142, 200, 239, 0.32); box-shadow: 0 14px 28px rgba(0, 0, 0, 0.35); }
+  #p3 .tag { background: #13263a; color: #e7f3fb; }
+  #p3 .tag i { background: #8ec8ef; }
+
+  #p4 { background: radial-gradient(760px 260px at 10% 0%, rgba(212, 176, 92, 0.2), transparent 62%), linear-gradient(180deg, #14241c, #0d1813); color: #f6f3ea; }
+  #p4 .mark { background: #e2c27a; color: #1c160c; }
+  #p4 h1 span, #p4 .meta { color: #e2c27a; }
+  #p4 .card { background: #101910; border: 1px solid rgba(226, 194, 122, 0.32); box-shadow: 0 14px 28px rgba(0, 0, 0, 0.35); }
+  #p4 .tag { background: #18261c; color: #f6f3ea; }
+  #p4 .tag i { background: #e2c27a; }
+
+  #p5 { background: radial-gradient(760px 260px at 100% 0%, rgba(96, 126, 232, 0.22), transparent 60%), linear-gradient(180deg, #1a1d28, #101218); color: #f5f6fb; }
+  #p5 .mark { background: #8ea2ff; color: #14182a; }
+  #p5 h1 span, #p5 .meta { color: #b7c4ff; }
+  #p5 .card { background: #12141c; border: 1px solid rgba(142, 162, 255, 0.32); box-shadow: 0 14px 28px rgba(0, 0, 0, 0.35); }
+  #p5 .tag { background: #1a1e2c; color: #f5f6fb; }
+  #p5 .tag i { background: #8ea2ff; }
+</style>
+</head>
+<body>
+  <section class="poster" id="p2">
+    <header>
+      <div class="brand"><div class="mark">AV</div><h1>Website <span>design</span></h1></div>
+      <div class="meta">Restaurant · Salon · Jewelry · Hotel</div>
+    </header>
+    <div class="grid">
+      <article class="card"><div class="tag"><i></i>Restaurant</div><img src="public/chat-samples/restaurant/restaurant-01.jpg" alt="Orra restaurant" /></article>
+      <article class="card"><div class="tag"><i></i>Salon</div><img src="public/chat-samples/salon/salon-01.jpg" alt="Lila salon" /></article>
+      <article class="card"><div class="tag"><i></i>Jewelry</div><img src="public/chat-samples/jewelry/jewelry-01.jpg" alt="Aurum House" /></article>
+      <article class="card"><div class="tag"><i></i>Hotel booking</div><img src="public/chat-samples/hotel/hotel-01.jpg" alt="Stay Key" /></article>
+    </div>
+  </section>
+  <section class="poster" id="p3">
+    <header>
+      <div class="brand"><div class="mark">AV</div><h1>Website <span>design</span></h1></div>
+      <div class="meta">News · Property · Bakery · Dental</div>
+    </header>
+    <div class="grid">
+      <article class="card"><div class="tag"><i></i>News portal</div><img src="public/chat-samples/news/news-01.jpg" alt="Harbor Desk" /></article>
+      <article class="card"><div class="tag"><i></i>Real estate</div><img src="public/chat-samples/realestate/realestate-01.jpg" alt="North Plot" /></article>
+      <article class="card"><div class="tag"><i></i>Bakery</div><img src="public/chat-samples/bakery/bakery-01.jpg" alt="Butter Crumb" /></article>
+      <article class="card"><div class="tag"><i></i>Dentist</div><img src="public/chat-samples/dentist/dentist-01.jpg" alt="Bright Bay Dental" /></article>
+    </div>
+  </section>
+  <section class="poster" id="p4">
+    <header>
+      <div class="brand"><div class="mark">AV</div><h1>Website <span>design</span></h1></div>
+      <div class="meta">Parlour · Books · Car care · Lab</div>
+    </header>
+    <div class="grid">
+      <article class="card"><div class="tag"><i></i>Men's parlour</div><img src="public/chat-samples/parlour/parlour-01.jpg" alt="Blade Room" /></article>
+      <article class="card"><div class="tag"><i></i>Book shop</div><img src="public/chat-samples/books/books-01.jpg" alt="Page and Spine" /></article>
+      <article class="card"><div class="tag"><i></i>Car care</div><img src="public/chat-samples/carcare/carcare-01.jpg" alt="Shine Bay" /></article>
+      <article class="card"><div class="tag"><i></i>Pathology lab</div><img src="public/chat-samples/pathlab/pathlab-01.jpg" alt="Clear Report" /></article>
+    </div>
+  </section>
+  <section class="poster" id="p5">
+    <header>
+      <div class="brand"><div class="mark">AV</div><h1>Website <span>design</span></h1></div>
+      <div class="meta">Furniture · School · Bridal · Dashboard</div>
+    </header>
+    <div class="grid">
+      <article class="card"><div class="tag"><i></i>Furniture</div><img src="public/chat-samples/furniture/furniture-01.jpg" alt="Oak Room" /></article>
+      <article class="card"><div class="tag"><i></i>School</div><img src="public/chat-samples/school/school-01.jpg" alt="Fieldhouse School" /></article>
+      <article class="card"><div class="tag"><i></i>Bridal</div><img src="public/chat-samples/bridal/bridal-01.jpg" alt="Bridal Atelier" /></article>
+      <article class="card"><div class="tag"><i></i>Dashboard</div><img src="public/chat-samples/sample-webapp-dark.jpg" alt="NetOps dashboard" /></article>
+    </div>
+  </section>
+</body>
+</html>

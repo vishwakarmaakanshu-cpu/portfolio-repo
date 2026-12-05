@@ -1,0 +1,140 @@
+<section class="kundli">
+  <header class="intro">
+    <div class="top">
+      <p class="kicker">{{ say('kundliKicker') }}</p>
+      <div class="lang" role="group" [attr.aria-label]="say('language')">
+        <button type="button" [class.on]="language() === 'en'" (click)="setLanguage('en')">English</button>
+        <button type="button" [class.on]="language() === 'hi'" (click)="setLanguage('hi')">हिंदी</button>
+      </div>
+    </div>
+    <h1>{{ tab() === 'chart' ? say('birthChart') : tab() === 'daily' ? say('dailyHoroscope') : say('matching') }}</h1>
+    <p class="lead">{{ tab() === 'chart' ? say('kundliLead') : tab() === 'daily' ? say('dailyLead') : say('matchLead') }}</p>
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" [class.on]="tab() === 'chart'" [attr.aria-selected]="tab() === 'chart'" (click)="show('chart')">{{ say('birthChart') }}</button>
+      <button type="button" role="tab" [class.on]="tab() === 'daily'" [attr.aria-selected]="tab() === 'daily'" (click)="show('daily')">{{ say('dailyHoroscope') }}</button>
+      <button type="button" role="tab" [class.on]="tab() === 'match'" [attr.aria-selected]="tab() === 'match'" (click)="show('match')">{{ say('matching') }}</button>
+    </div>
+  </header>
+
+  @if (tab() === 'daily') {
+    <section class="daily">
+      <p class="sky">{{ todayLabel() }} · {{ say('sun') }} {{ term(sky().sunRashi) }} · {{ say('moon') }} {{ term(sky().moonRashi) }}</p>
+      <div class="rashis">
+        @for (card of cards(); track card.index) {
+          <button type="button" class="rashi-card" [class.on]="selectedRashi() === card.index" (click)="pickRashi(card.index)">
+            <h3>{{ term(card.rashi) }}</h3>
+            <p>{{ phrase(card.prediction) }}</p>
+            <p class="focus"><span>{{ say(card.focus) }}</span> {{ phrase(card.line) }}</p>
+          </button>
+        }
+      </div>
+    </section>
+  } @else if (tab() === 'match') {
+    <app-match [embedded]="true" />
+  } @else {
+  <div class="layout">
+    <form class="panel" (submit)="$event.preventDefault(); draw()">
+      <label>
+        {{ say('name') }}
+        <input [value]="name()" (input)="onName($event)" autocomplete="name" />
+      </label>
+      <label>
+        {{ say('birthDate') }}
+        <input type="date" [value]="date()" (input)="onDate($event)" required />
+      </label>
+      <label>
+        {{ say('birthTime') }}
+        <input type="time" [value]="time()" (input)="onTime($event)" required />
+      </label>
+      <label>
+        {{ say('place') }}
+        <select [value]="city()" (change)="onCity($event)">
+          @for (place of places; track place.name) {
+            <option [value]="place.name">{{ place.name }}</option>
+          }
+          <option value="Custom">{{ say('custom') }}</option>
+        </select>
+      </label>
+      <div class="pair">
+        <label>
+          {{ say('latitude') }}
+          <input type="number" step="0.0001" [value]="latitude()" (input)="onLatitude($event)" />
+        </label>
+        <label>
+          {{ say('longitude') }}
+          <input type="number" step="0.0001" [value]="longitude()" (input)="onLongitude($event)" />
+        </label>
+      </div>
+      <label>
+        {{ say('timezone') }}
+        <input type="number" step="0.5" [value]="tz()" (input)="onTz($event)" />
+      </label>
+      @if (error()) {
+        <p class="message" role="alert">{{ say(error()) }}</p>
+      }
+    </form>
+
+    @if (chart(); as chart) {
+      <div class="result">
+        <div class="facts">
+          <p><span>{{ say('lagna') }}</span><strong>{{ term(chart.lagna.rashi) }} {{ chart.lagna.degree }}</strong></p>
+          <p><span>{{ say('chandra') }}</span><strong>{{ term(moon()?.rashi ?? '') }} · {{ term(moon()?.nakshatra ?? '') }} {{ moon()?.pada }}</strong></p>
+          <p><span>{{ say('ayanamsha') }}</span><strong>{{ chart.ayanamsha.toFixed(2) }}°</strong></p>
+        </div>
+        @if (name()) {
+          <h2>{{ name() }}</h2>
+        }
+        <svg class="chart" viewBox="0 0 360 360" role="img" [attr.aria-label]="'Kundali, lagna ' + chart.lagna.rashi">
+          <rect x="8" y="8" width="344" height="344" />
+          <line x1="8" y1="8" x2="352" y2="352" />
+          <line x1="352" y1="8" x2="8" y2="352" />
+          <line x1="8" y1="180" x2="180" y2="8" />
+          <line x1="180" y1="8" x2="352" y2="180" />
+          <line x1="352" y1="180" x2="180" y2="352" />
+          <line x1="180" y1="352" x2="8" y2="180" />
+          @for (slot of houses(); track slot.house) {
+            <text class="sign" [attr.x]="slot.signX" [attr.y]="slot.signY" [attr.data-house]="slot.house" text-anchor="middle">{{ slot.rashi }}</text>
+            @for (planet of slot.planets; track planet.id) {
+              <text class="graha" [attr.x]="planet.x" [attr.y]="planet.y" [attr.data-house]="slot.house" text-anchor="middle">{{ planet.short }}{{ planet.retrograde ? '*' : '' }}</text>
+            }
+          }
+        </svg>
+        <p class="hint">{{ say('chartHint') }}</p>
+        <table>
+          <caption>{{ say('positions') }}</caption>
+          <thead>
+            <tr>
+              <th>{{ say('graha') }}</th>
+              <th>{{ say('rashi') }}</th>
+              <th>{{ say('degree') }}</th>
+              <th>{{ say('nakshatra') }}</th>
+              <th>{{ say('pada') }}</th>
+              <th>{{ say('house') }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>{{ say('lagna') }}</td>
+              <td>{{ term(chart.lagna.rashi) }}</td>
+              <td>{{ chart.lagna.degree }}</td>
+              <td>{{ term(chart.lagna.nakshatra) }}</td>
+              <td>{{ chart.lagna.pada }}</td>
+              <td>1</td>
+            </tr>
+            @for (graha of chart.grahas; track graha.id) {
+              <tr>
+                <td>{{ term(graha.name) }} {{ motion(graha.retrograde) }}</td>
+                <td>{{ term(graha.rashi) }}</td>
+                <td>{{ graha.degree }}</td>
+                <td>{{ term(graha.nakshatra) }}</td>
+                <td>{{ graha.pada }}</td>
+                <td>{{ graha.house }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+  }
+</section>

@@ -6,6 +6,4 @@ import { RouterLink } from '@angular/router';
   imports: [RouterLink],
   templateUrl: './home.html'
 })
-export class HomePage {
-  showPhoto = false;
-}
+export class HomePage {}
