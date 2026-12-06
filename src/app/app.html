@@ -57,6 +57,7 @@
                 <a routerLink="/convert" [queryParams]="{ section: 'currency' }" [class.active]="currencyOpen" (click)="closeMenu()">Currency</a>
                 <a routerLink="/svg" [class.active]="svgOpen" (click)="closeMenu()">SVG maker</a>
                 <a routerLink="/logo" [class.active]="logoOpen" (click)="closeMenu()">Logo maker</a>
+                <a routerLink="/photo" [class.active]="photoOpen" (click)="closeMenu()">Photo studio</a>
               </div>
               <div class="studio-group">
                 <p>Jyotish</p>
@@ -865,8 +866,11 @@
   </main>
 
   <footer class="wrap">
-    <p>Akanshu Vishwakarma</p>
-    <p>Software Engineer · UI/UX Expert</p>
+    <div class="footer-row">
+      <p>Akanshu Vishwakarma</p>
+      <p>Software Engineer · UI/UX Expert</p>
+    </div>
+    <p class="site-version">version 2.1.4</p>
   </footer>
   }
 </div>

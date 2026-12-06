@@ -49,5 +49,10 @@ export const routes: Routes = [
     loadComponent: () => import('./studio/logo-maker').then((module) => module.LogoMakerPage),
     title: 'Logo maker — Akanshu Vishwakarma'
   },
+  {
+    path: 'photo',
+    loadComponent: () => import('./studio/photo-studio').then((module) => module.PhotoStudioPage),
+    title: 'Photo studio — Akanshu Vishwakarma'
+  },
   { path: '**', redirectTo: '' }
 ];

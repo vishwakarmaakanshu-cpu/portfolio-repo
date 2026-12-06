@@ -42,6 +42,7 @@ export class App implements AfterViewInit, OnDestroy {
   calendarOpen = false;
   svgOpen = false;
   logoOpen = false;
+  photoOpen = false;
   studioOpen = false;
   mobileOpen = false;
   private studioCloseTimer = 0;
@@ -196,7 +197,7 @@ export class App implements AfterViewInit, OnDestroy {
   }
 
   get studioActive(): boolean {
-    return this.offersOpen || this.toolOpen || this.kundliOpen || this.calendarOpen || this.svgOpen || this.logoOpen;
+    return this.offersOpen || this.toolOpen || this.kundliOpen || this.calendarOpen || this.svgOpen || this.logoOpen || this.photoOpen;
   }
 
   get filesOpen(): boolean {
@@ -551,7 +552,7 @@ export class App implements AfterViewInit, OnDestroy {
   }
 
   get pageOpen(): boolean {
-    return this.offersOpen || this.toolOpen || this.kundliOpen || this.calendarOpen || this.svgOpen || this.logoOpen;
+    return this.offersOpen || this.toolOpen || this.kundliOpen || this.calendarOpen || this.svgOpen || this.logoOpen || this.photoOpen;
   }
 
   private applyRoute(url: string): void {
@@ -571,6 +572,7 @@ export class App implements AfterViewInit, OnDestroy {
     this.calendarOpen = on('/calendar');
     this.svgOpen = on('/svg');
     this.logoOpen = on('/logo');
+    this.photoOpen = on('/photo');
     if (typeof document === 'undefined') {
       return;
     }
@@ -620,6 +622,12 @@ export class App implements AfterViewInit, OnDestroy {
     if (this.logoOpen) {
       this.activeSection = '';
       this.title.setTitle('Logo maker — Akanshu Vishwakarma');
+      scrollTop();
+      return;
+    }
+    if (this.photoOpen) {
+      this.activeSection = '';
+      this.title.setTitle('Photo studio — Akanshu Vishwakarma');
       scrollTop();
       return;
     }

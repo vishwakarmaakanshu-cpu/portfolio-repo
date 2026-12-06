@@ -1,0 +1,226 @@
+<section class="photo">
+  <header>
+    <p class="kicker">Photo studio</p>
+    <h1>Image studio</h1>
+    <p class="lead">
+      Retouch a picture, paint on it, turn it black and white, write on it, crop it, and remove the background. The edit stays in this browser.
+    </p>
+  </header>
+
+  @if (!ready()) {
+    <label class="drop" (dragover)="$event.preventDefault()" (drop)="onDrop($event)">
+      <input type="file" accept="image/*,.heic,.heif" (change)="onFile($event)" />
+      <strong>Drop a picture here</strong>
+      <span>or choose a file. JPG, PNG, WebP, GIF, and HEIC.</span>
+    </label>
+  } @else {
+    <div class="layout">
+      <aside class="panel">
+        <button type="button" class="ai" [disabled]="busy()" (click)="enhance()" aria-label="AI enhance">
+          <svg class="ai-mark" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 2.2 13.5 8.1 19.4 9.6 13.5 11.1 12 17 10.5 11.1 4.6 9.6 10.5 8.1 12 2.2z"/>
+            <path d="M18.2 14.1 18.9 16.5 21.3 17.2 18.9 17.9 18.2 20.3 17.5 17.9 15.1 17.2 17.5 16.5 18.2 14.1z"/>
+          </svg>
+          AI
+        </button>
+        <p class="hint">One click. Sharpens detail, lifts color, and adds pixels. A transparent background stays transparent.</p>
+        <div class="tabs" role="tablist" aria-label="Photo tools">
+          @for (item of tools; track item.id) {
+            <button type="button" role="tab" [class.active]="tool() === item.id" (click)="tool.set(item.id)">{{ item.label }}</button>
+          }
+        </div>
+
+        @switch (tool()) {
+          @case ('retouch') {
+            <div class="sliders">
+              @for (item of retouch; track item.key) {
+                <label>
+                  <span>{{ item.label }} <b>{{ adjust()[item.key] }}</b></span>
+                  <input type="range" [min]="item.min" [max]="item.max" [value]="adjust()[item.key]" (input)="setAdjust(item.key, $event)" />
+                </label>
+              }
+            </div>
+            <button type="button" (click)="resetLook()">Reset look</button>
+          }
+          @case ('look') {
+            <div class="chips">
+              @for (look of looks; track look.id) {
+                <button type="button" [class.active]="filterId() === look.id" (click)="filterId.set(look.id)">{{ look.label }}</button>
+              }
+            </div>
+          }
+          @case ('text') {
+            <label>
+              Words
+              <input type="text" [value]="text()" maxlength="80" placeholder="Type on the picture" (input)="text.set(colorValue($event))" />
+            </label>
+            <label>
+              Size <b>{{ textSize() }}</b>
+              <input type="range" min="18" max="180" [value]="textSize()" (input)="textSize.set(rangeValue($event))" />
+            </label>
+            <label>
+              Font
+              <select [value]="textFont()" (change)="textFont.set(colorValue($event))">
+                @for (font of fonts; track font) {
+                  <option [value]="font">{{ font.replaceAll('"', '') }}</option>
+                }
+              </select>
+            </label>
+            <div class="inline">
+              <label class="swatch">Color <input type="color" [value]="textColor()" (input)="textColor.set(colorValue($event))" /></label>
+              <button type="button" [class.active]="textBold()" (click)="textBold.set(!textBold())">Bold</button>
+              <button type="button" [class.active]="textShadow()" (click)="textShadow.set(!textShadow())">Shadow</button>
+            </div>
+            <div class="chips">
+              <button type="button" [class.active]="textAlign() === 'left'" (click)="textAlign.set('left')">Left</button>
+              <button type="button" [class.active]="textAlign() === 'center'" (click)="textAlign.set('center')">Center</button>
+              <button type="button" [class.active]="textAlign() === 'right'" (click)="textAlign.set('right')">Right</button>
+              <button type="button" (click)="placeText(0.16)">Top</button>
+              <button type="button" (click)="placeText(0.5)">Middle</button>
+              <button type="button" (click)="placeText(0.84)">Bottom</button>
+            </div>
+            <p class="hint">Drag the words on the picture to place them.</p>
+          }
+          @case ('paint') {
+            <div class="chips">
+              @for (item of drawTools; track item.id) {
+                <button type="button" [class.active]="paintTool() === item.id" (click)="pickPaint(item.id)">{{ item.label }}</button>
+              }
+            </div>
+            <div class="chips">
+              @for (item of shapeTools; track item.id) {
+                <button type="button" [class.active]="paintTool() === item.id" (click)="pickPaint(item.id)">{{ item.label }}</button>
+              }
+            </div>
+            <label>
+              Size <b>{{ brushSize() }}</b>
+              <input type="range" min="1" max="80" [value]="brushSize()" (input)="brushSize.set(rangeValue($event))" />
+            </label>
+            <label>
+              Opacity <b>{{ brushOpacity() }}</b>
+              <input type="range" min="10" max="100" [value]="brushOpacity()" (input)="brushOpacity.set(rangeValue($event))" />
+            </label>
+            <div class="inline">
+              <label class="swatch">Stroke <input type="color" [value]="strokeColor()" (input)="strokeColor.set(colorValue($event))" /></label>
+              <label class="swatch">Fill <input type="color" [value]="fillColor()" (input)="fillColor.set(colorValue($event))" /></label>
+              <button type="button" [class.active]="shapeFilled()" (click)="shapeFilled.set(!shapeFilled())">{{ shapeFilled() ? 'Fill on' : 'Fill off' }}</button>
+            </div>
+            <div class="dots" aria-label="Paint colors">
+              @for (color of paintColors; track color) {
+                <button type="button" class="dot" [style.background]="color" [attr.aria-label]="color" (click)="strokeColor.set(color)"></button>
+              }
+            </div>
+            <p class="hint">Brush, pencil, and pen draw. Eraser removes only the drawing. Drag a shape, and turn Fill on to color it.</p>
+            <button type="button" (click)="clearDrawing()">Clear drawing</button>
+          }
+          @case ('background') {
+            <button type="button" class="primary" [disabled]="busy()" (click)="removeBackground()">
+              {{ busy() ? 'Working…' : 'Remove background' }}
+            </button>
+            <p class="hint">The model runs on this device. The first removal downloads it, then the subject stays and the background goes transparent.</p>
+            <div class="chips">
+              @for (swatch of backgrounds; track swatch.value) {
+                <button type="button" [class.active]="background() === swatch.value" (click)="background.set(swatch.value)">{{ swatch.label }}</button>
+              }
+            </div>
+            <label class="swatch">
+              Custom color
+              <input type="color" [value]="background() === 'transparent' ? '#ffffff' : background()" (input)="background.set(colorValue($event))" />
+            </label>
+          }
+          @case ('frame') {
+            <div class="chips">
+              <button type="button" (click)="rotate(-1)">Rotate left</button>
+              <button type="button" (click)="rotate(1)">Rotate right</button>
+              <button type="button" (click)="flip(true)">Flip horizontal</button>
+              <button type="button" (click)="flip(false)">Flip vertical</button>
+            </div>
+            <p class="hint">Crop</p>
+            <div class="chips">
+              <button type="button" (click)="startCrop(null)">Free</button>
+              <button type="button" (click)="startCrop(1)">Square</button>
+              <button type="button" (click)="startCrop(4 / 5)">4:5</button>
+              <button type="button" (click)="startCrop(3 / 2)">3:2</button>
+              <button type="button" (click)="startCrop(16 / 9)">16:9</button>
+              <button type="button" (click)="startCrop(9 / 16)">Story</button>
+            </div>
+            @if (cropping()) {
+              <div class="inline">
+                <button type="button" class="primary" (click)="applyCrop()">Apply crop</button>
+                <button type="button" (click)="cancelCrop()">Cancel</button>
+              </div>
+            }
+            <div class="size">
+              <label>Width <input type="number" min="16" max="4000" [value]="outWidth()" (input)="onWidth($event)" /></label>
+              <label>Height <input type="number" min="16" max="4000" [value]="outHeight()" (input)="onHeight($event)" /></label>
+            </div>
+            <label class="check"><input type="checkbox" [checked]="lockRatio()" (change)="lockRatio.set(!lockRatio())" /> Keep proportions</label>
+            <button type="button" (click)="applySize()">Apply size</button>
+          }
+        }
+
+        <p class="status" role="status">{{ status() }}</p>
+        <div class="downloads">
+          <button type="button" (click)="undo()" [disabled]="!canUndo()">Undo</button>
+          <button type="button" (click)="resetPicture()">Start over</button>
+          <button type="button" class="primary" (click)="download('png')">PNG</button>
+          <button type="button" class="primary" (click)="download('jpeg')">JPEG</button>
+        </div>
+        <label>
+          JPEG quality <b>{{ jpegQuality() }}</b>
+          <input type="range" min="60" max="98" [value]="jpegQuality()" (input)="jpegQuality.set(rangeValue($event))" />
+        </label>
+      </aside>
+
+      <div class="stage" (dragover)="$event.preventDefault()" (drop)="onDrop($event)">
+        <canvas
+          #view
+          (pointerdown)="pointerDown($event)"
+          (pointermove)="pointerMove($event)"
+          (pointerup)="pointerUp()"
+          (pointercancel)="pointerUp()"
+        ></canvas>
+        <div class="stage-bar">
+          <span>{{ outWidth() }} × {{ outHeight() }}</span>
+          <label class="change">
+            Change picture
+            <input type="file" accept="image/*,.heic,.heif" (change)="onFile($event)" />
+          </label>
+        </div>
+      </div>
+    </div>
+  }
+
+  @if (aiOpen()) {
+    <div class="ai-pop" role="dialog" aria-modal="true" aria-labelledby="ai-pop-title">
+      <div class="ai-card">
+        <p id="ai-pop-title" class="kicker">AI enhance</p>
+        @if (aiPreview(); as src) {
+          <img class="ai-photo" [src]="src" alt="Picture in the AI enhance" />
+        }
+        @if (!aiDone() && !aiFailed()) {
+          <div class="ai-live">
+            <span class="ai-spin" role="status" aria-label="Enhancing"></span>
+            <div class="ai-live-copy">
+              <div class="ai-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" [attr.aria-valuenow]="aiPercent()">
+                <span [style.width.%]="aiPercent()"></span>
+              </div>
+              <p class="ai-pct">{{ aiPercent() }}%</p>
+            </div>
+          </div>
+          <p class="hint">{{ status() }}</p>
+          <button type="button" (click)="cancelEnhanced()">Cancel</button>
+        } @else if (aiFailed()) {
+          <p class="hint">{{ status() }}</p>
+          <button type="button" (click)="cancelEnhanced()">Cancel</button>
+        } @else {
+          <p class="hint">Enhanced. Download the picture, or cancel to keep the original.</p>
+          <div class="inline">
+            <button type="button" class="primary" (click)="downloadEnhanced()">Download</button>
+            <button type="button" (click)="cancelEnhanced()">Cancel</button>
+          </div>
+        }
+      </div>
+    </div>
+  }
+</section>
